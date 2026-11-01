@@ -1,0 +1,787 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .audit-page {
+    --audit-green: #176b58;
+    --audit-green-light: #eaf5f0;
+    --audit-text: #202c35;
+    --audit-muted: #78858e;
+    --audit-border: #e8eeeb;
+
+    max-width: 1450px;
+    width: 100%;
+    margin: 0 auto;
+    padding-bottom: 30px;
+    color: var(--text-color, var(--audit-text));
+  }
+
+  .audit-page * {
+    box-sizing: border-box;
+  }
+
+  .audit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 23px;
+  }
+
+  .audit-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .audit-heading-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: var(--audit-green-light);
+    color: var(--audit-green);
+    font-size: 23px;
+  }
+
+  .audit-eyebrow {
+    color: var(--audit-green);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .audit-header h1 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 33px);
+    font-weight: 850;
+    letter-spacing: -1px;
+  }
+
+  .audit-muted {
+    color: var(--audit-muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+  }
+
+  .audit-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--audit-green);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s;
+  }
+
+  .audit-btn:hover {
+    background: #105342;
+    transform: translateY(-1px);
+  }
+
+  .audit-btn.secondary {
+    background: var(--audit-green-light);
+    color: var(--audit-green) !important;
+  }
+
+  .audit-btn.secondary:hover {
+    background: #dceee5;
+  }
+
+  .audit-card {
+    min-width: 0;
+    padding: 20px;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, var(--audit-border));
+    border-radius: 17px;
+    box-shadow: 0 6px 22px #17203308;
+  }
+
+  .audit-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .audit-card-icon {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--audit-green-light);
+    font-size: 17px;
+  }
+
+  .audit-card-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 850;
+  }
+
+  .audit-card-heading p {
+    margin: 3px 0 0;
+    color: var(--audit-muted);
+    font-size: 11px;
+  }
+
+  .audit-filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(170px, 240px) auto;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .audit-filters input,
+  .audit-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--audit-border);
+    border-radius: 10px;
+    background: var(--card-bg, #fff);
+    color: var(--text-color, var(--audit-text));
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .audit-filters input:focus,
+  .audit-filters select:focus {
+    outline: 2px solid #176b5830;
+    border-color: var(--audit-green);
+  }
+
+  .audit-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--audit-border);
+    border-radius: 12px;
+  }
+
+  .audit-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+  }
+
+  .audit-table th {
+    padding: 13px 11px;
+    background: #f7faf8;
+    color: #78858e;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--audit-border);
+  }
+
+  .audit-table td {
+    padding: 14px 11px;
+    border-bottom: 1px solid #eef1f0;
+    font-size: 12px;
+    vertical-align: top;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .audit-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .audit-table tbody tr:hover {
+    background: #f9fbfa;
+  }
+
+  .audit-event {
+    color: var(--audit-text);
+    font-weight: 850;
+  }
+
+  .audit-sub {
+    margin-top: 4px;
+    color: var(--audit-muted);
+    font-size: 10px;
+  }
+
+  .audit-user {
+    font-weight: 800;
+  }
+
+  .audit-pill {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 30px;
+    background: #eaf5f0;
+    color: #176b58;
+    font-size: 10px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .audit-pill.fail {
+    background: #fff0ef;
+    color: #a33b3b;
+  }
+
+  .audit-time {
+    display: block;
+    min-width: 145px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .audit-timezone {
+    display: block;
+    margin-top: 4px;
+    color: var(--audit-muted);
+    font-size: 10px;
+  }
+
+  .audit-reference {
+    color: var(--audit-muted);
+    font-size: 10px;
+    margin-top: 5px;
+  }
+
+  .audit-empty {
+    padding: 35px 15px !important;
+    text-align: center;
+    color: var(--audit-muted);
+  }
+
+  .audit-empty-icon {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 8px;
+  }
+
+  .audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .audit-pagination-info {
+    color: var(--audit-muted);
+    font-size: 11px;
+  }
+
+  .audit-pagination-links {
+    display: flex;
+    gap: 8px;
+  }
+
+  .audit-pagination-links a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 9px 13px;
+    border-radius: 9px;
+    background: var(--audit-green-light);
+    color: var(--audit-green);
+    font-size: 11px;
+    font-weight: 850;
+    text-decoration: none;
+  }
+
+  .audit-pagination-links a:hover {
+    background: #dceee5;
+  }
+
+  .audit-footer-note {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f5f9f6;
+    color: #687a70;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 850px) {
+    .audit-filters {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .audit-filters button {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .audit-header {
+      align-items: flex-start;
+    }
+
+    .audit-header > a {
+      width: 100%;
+    }
+
+    .audit-card {
+      padding: 13px;
+    }
+
+    .audit-filters {
+      grid-template-columns: 1fr;
+    }
+
+    .audit-filters button {
+      grid-column: auto;
+      width: 100%;
+    }
+
+    .audit-table {
+      min-width: 0;
+    }
+
+    .audit-table thead {
+      display: none;
+    }
+
+    .audit-table,
+    .audit-table tbody,
+    .audit-table tr,
+    .audit-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .audit-table tbody tr {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--audit-border);
+    }
+
+    .audit-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .audit-table td {
+      display: grid;
+      grid-template-columns: 105px minmax(0, 1fr);
+      gap: 10px;
+      padding: 7px 0;
+      border: 0;
+      font-size: 11px;
+    }
+
+    .audit-table td::before {
+      content: attr(data-label);
+      color: var(--audit-muted);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .audit-table td.audit-empty {
+      display: block;
+      padding: 25px 10px !important;
+    }
+
+    .audit-table td.audit-empty::before {
+      content: none;
+    }
+
+    .audit-time {
+      min-width: 0;
+      white-space: normal;
+    }
+
+    .audit-pagination {
+      align-items: stretch;
+    }
+
+    .audit-pagination-links {
+      width: 100%;
+    }
+
+    .audit-pagination-links a {
+      flex: 1;
+    }
+  }
+</style>
+
+<div class="audit-page">
+
+  <!-- PAGE HEADER -->
+  <header class="audit-header">
+
+    <div class="audit-heading">
+      <div class="audit-heading-icon">🛡️</div>
+
+      <div>
+        <div class="audit-eyebrow">
+          Security & Accountability
+        </div>
+
+        <h1>Activity Logs</h1>
+
+        <p class="audit-muted">
+          Review account access and application activity.
+        </p>
+      </div>
+    </div>
+
+    <a class="audit-btn secondary"
+       href="{{ url_for('admin_users') }}">
+      ← User Management
+    </a>
+
+  </header>
+
+
+  <!-- AUDIT LOGS PANEL -->
+  <section class="audit-card">
+
+    <div class="audit-card-heading">
+      <div class="audit-card-icon">📋</div>
+
+      <div>
+        <h2>Activity History</h2>
+        <p>Recorded application events and request details.</p>
+      </div>
+    </div>
+
+
+    <!-- FILTERS -->
+    <form class="audit-filters"
+          method="get"
+          action="{{ url_for('audit_logs') }}">
+
+      <input
+        type="search"
+        name="q"
+        value="{{ q }}"
+        placeholder="Search user, module, record ID..."
+        aria-label="Search activity logs"
+      >
+
+      <select name="action" aria-label="Filter activity type">
+
+        <option value="">All activity types</option>
+
+        {% for a in actions %}
+          <option
+            value="{{ a.action }}"
+            {{ 'selected' if action_filter == a.action else '' }}
+          >
+            {{ a.action }}
+          </option>
+        {% endfor %}
+
+      </select>
+
+      <button class="audit-btn" type="submit">
+        🔍 Filter Activity
+      </button>
+
+    </form>
+
+
+    <!-- LOG TABLE -->
+    <div class="audit-table-wrap">
+
+      <table class="audit-table">
+
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>User</th>
+            <th>Target</th>
+            <th>Request Details</th>
+            <th>Result</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for log in logs %}
+
+            <tr>
+
+              <!-- EVENT -->
+              <td data-label="Event">
+
+                <div class="audit-event">
+                  {{ log.action }}
+                </div>
+
+                <div class="audit-sub">
+                  {{ log.endpoint or '—' }}
+                </div>
+
+              </td>
+
+
+              <!-- USER -->
+              <td data-label="User">
+
+                <div class="audit-user">
+                  {{ log.display_name or 'Unknown / unauthenticated' }}
+                </div>
+
+                <div class="audit-sub">
+
+                  {{ ('@' ~ log.username) if log.username else 'System' }}
+
+                  {% if log.role %}
+                    · {{ log.role|title }}
+                  {% endif %}
+
+                </div>
+
+              </td>
+
+
+              <!-- TARGET -->
+              <td data-label="Target">
+
+                {{ log.target_type or '—' }}
+
+                {% if log.target_id %}
+                  <div class="audit-sub">
+                    ID: {{ log.target_id }}
+                  </div>
+                {% endif %}
+
+              </td>
+
+
+              <!-- REQUEST DETAILS -->
+              <td data-label="Request Details">
+
+                <div>
+                  {{ log.details or 'No additional metadata' }}
+                </div>
+
+                <div class="audit-sub">
+                  IP: {{ log.ip_address or 'Unavailable' }}
+                </div>
+
+              </td>
+
+
+              <!-- RESULT -->
+              <td data-label="Result">
+
+                <span class="audit-pill
+                  {{ 'fail' if log.status_code and log.status_code >= 400 else '' }}">
+
+                  {{ log.status_code or 'Recorded' }}
+
+                </span>
+
+              </td>
+
+
+              <!-- DATE AND TIME -->
+              <td data-label="Date & Time">
+
+                <time
+                  class="audit-time js-audit-time"
+                  data-utc="{{ log.created_at or '' }}"
+                  datetime="{{ log.created_at or '' }}"
+                >
+                  {{ log.created_at or 'Unavailable' }}
+                </time>
+
+                <span class="audit-timezone">
+                  IST · Asia/Kolkata
+                </span>
+
+                <div class="audit-reference">
+                  Ref: {{ (log.request_id or '')[:12] or '—' }}
+                </div>
+
+              </td>
+
+            </tr>
+
+          {% else %}
+
+            <tr>
+              <td colspan="6" class="audit-empty">
+
+                <span class="audit-empty-icon">📭</span>
+
+                <strong>No activity found</strong>
+
+                <div class="audit-sub">
+                  No activity matches the selected filters.
+                </div>
+
+              </td>
+            </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    <div class="audit-pagination">
+
+      <div class="audit-pagination-info">
+        {{ total }} events · Page {{ page }} of {{ pages }}
+      </div>
+
+      <div class="audit-pagination-links">
+
+        {% if page > 1 %}
+
+          <a href="{{ url_for(
+            'audit_logs',
+            q=q,
+            action=action_filter,
+            page=page-1
+          ) }}">
+            ← Previous
+          </a>
+
+        {% endif %}
+
+        {% if page < pages %}
+
+          <a href="{{ url_for(
+            'audit_logs',
+            q=q,
+            action=action_filter,
+            page=page+1
+          ) }}">
+            Next →
+          </a>
+
+        {% endif %}
+
+      </div>
+
+    </div>
+
+
+    <div class="audit-footer-note">
+      <strong>Security note:</strong>
+      Activity logs provide an audit trail of recorded application requests.
+      Sensitive form values such as passwords are not intentionally stored
+      in the audit details.
+    </div>
+
+  </section>
+
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+
+  /*
+   * Audit timestamps are generated by the database.
+   * SQLite CURRENT_TIMESTAMP stores UTC.
+   *
+   * Convert timestamps to the business timezone:
+   * Asia/Kolkata (IST).
+   */
+
+  const BUSINESS_TIMEZONE = "Asia/Kolkata";
+
+  const formatter = new Intl.DateTimeFormat("en-IN", {
+    timeZone: BUSINESS_TIMEZONE,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  });
+
+  function parseDatabaseTimestamp(value) {
+    if (!value) return null;
+
+    let timestamp = String(value).trim();
+
+    // Convert SQL date/time separator to ISO separator.
+    timestamp = timestamp.replace(" ", "T");
+
+    // Detect an existing timezone offset.
+    const hasZulu = /Z$/i.test(timestamp);
+
+    const offsetMatch = timestamp.match(
+      /([+-]\d{2})(?::?(\d{2}))?$/
+    );
+
+    if (!hasZulu && offsetMatch) {
+      // Normalize offsets such as +00 or +0000 to +00:00.
+      if (!timestamp.slice(-6).includes(":")) {
+        const offset = offsetMatch[1] + ":" +
+          (offsetMatch[2] || "00");
+
+        timestamp = timestamp.slice(
+          0,
+          timestamp.length - offsetMatch[0].length
+        ) + offset;
+      }
+    } else if (!hasZulu && !offsetMatch) {
+      // SQLite CURRENT_TIMESTAMP is UTC without a timezone suffix.
+      timestamp += "Z";
+    }
+
+    const date = new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+
+    return date;
+  }
+
+
+  document.querySelectorAll(".js-audit-time").forEach(function (element) {
+
+    const rawTimestamp = element.dataset.utc;
+
+    const date = parseDatabaseTimestamp(rawTimestamp);
+
+    if (!date) {
+      element.textContent = rawTimestamp || "Unavailable";
+      return;
+    }
+
+    element.textContent = formatter.format(date);
+
+    // Use an ISO timestamp for accessibility and machine-readable time.
+    element.dateTime = date.toISOString();
+
+  });
+
+})();
+</script>
+
+{% endblock %}

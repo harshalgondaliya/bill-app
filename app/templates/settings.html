@@ -1,0 +1,950 @@
+{% extends "base.html" %} {% block title %}Business Details{% endblock %} {%
+block content %}
+
+<style>
+  /* =========================================================
+   BUSINESS DETAILS
+   ========================================================= */
+
+  .business-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* =========================================================
+   HERO
+   ========================================================= */
+
+  .business-hero {
+    position: relative;
+    overflow: hidden;
+
+    padding: 30px 34px;
+    margin-bottom: 20px;
+
+    border-radius: 20px;
+    border: 1px solid #cfe9d8;
+
+    background: linear-gradient(120deg, #eaf8ef 0%, #f7fcf9 50%, #ffffff 100%);
+
+    box-shadow: 0 10px 30px rgba(18, 111, 60, 0.08);
+
+    animation: heroIn 0.5s ease both;
+  }
+
+  .business-hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 210px;
+    height: 210px;
+
+    right: -60px;
+    top: -100px;
+
+    border-radius: 50%;
+
+    background: rgba(25, 135, 84, 0.08);
+
+    animation: floatCircle 7s ease-in-out infinite;
+  }
+
+  .business-hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-kicker {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 7px;
+
+    color: #16834a;
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.6px;
+  }
+
+  .section-kicker::before {
+    content: "";
+
+    width: 22px;
+    height: 2px;
+
+    border-radius: 20px;
+
+    background: #1b9856;
+  }
+
+  .business-hero h2 {
+    margin: 0;
+
+    color: #103a26;
+
+    font-size: 29px;
+
+    font-weight: 850;
+
+    letter-spacing: -0.5px;
+  }
+
+  .business-hero p {
+    margin: 8px 0 0;
+
+    color: #63776b;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+  }
+
+  /* =========================================================
+   MAIN GRID
+   ========================================================= */
+
+  .business-grid {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(300px, 0.7fr);
+
+    gap: 20px;
+
+    align-items: start;
+  }
+
+  /* =========================================================
+   PANELS
+   ========================================================= */
+
+  .business-panel {
+    position: relative;
+
+    background: #ffffff;
+
+    border: 1px solid #dcefe3;
+
+    border-radius: 18px;
+
+    padding: 25px;
+
+    box-shadow: 0 8px 25px rgba(20, 100, 55, 0.055);
+
+    animation: panelIn 0.55s ease both;
+  }
+
+  .business-panel:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .panel-heading {
+    margin-bottom: 22px;
+  }
+
+  .panel-heading h3 {
+    margin: 0;
+
+    color: #123c28;
+
+    font-size: 20px;
+
+    font-weight: 800;
+  }
+
+  .panel-heading p {
+    margin: 6px 0 0;
+
+    color: #7a8b82;
+
+    font-size: 12px;
+
+    line-height: 1.55;
+  }
+
+  /* =========================================================
+   FORM
+   ========================================================= */
+
+  .business-form {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+  }
+
+  .business-form label {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    color: #3d594b;
+
+    font-size: 11px;
+
+    font-weight: 800;
+  }
+
+  /* =========================================================
+   INPUTS
+   ========================================================= */
+
+  .business-form input,
+  .business-form textarea {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 11px 13px;
+
+    border: 1px solid #d5e7db;
+
+    border-radius: 10px;
+
+    background: #f7faf8;
+
+    color: #183c29;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* VIEW MODE */
+
+  .business-form input:disabled,
+  .business-form textarea:disabled {
+    cursor: default;
+
+    background: #f5f8f6;
+
+    border-color: #e1ebe5;
+
+    color: #52685c;
+
+    opacity: 1;
+  }
+
+  /* EDIT MODE */
+
+  .business-form.editing input:not(:disabled),
+  .business-form.editing textarea:not(:disabled) {
+    background: #ffffff;
+
+    border-color: #b9dcca;
+  }
+
+  .business-form.editing input:not(:disabled):focus,
+  .business-form.editing textarea:not(:disabled):focus {
+    border-color: #24935a;
+
+    box-shadow: 0 0 0 3px rgba(36, 147, 90, 0.1);
+  }
+
+  .business-form textarea {
+    min-height: 105px;
+
+    resize: vertical;
+
+    line-height: 1.5;
+  }
+
+  .business-form .wide {
+    grid-column: 1 / -1;
+  }
+
+  .muted {
+    color: #9aa79f;
+
+    font-size: 9px;
+
+    font-weight: 600;
+  }
+
+  /* =========================================================
+   FORM ACTIONS
+   ========================================================= */
+
+  .business-actions {
+    grid-column: 1 / -1;
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 9px;
+
+    margin-top: 2px;
+  }
+
+  .business-actions button {
+    min-height: 40px;
+
+    padding: 10px 17px;
+
+    border-radius: 10px;
+
+    border: 1px solid transparent;
+
+    font-family: inherit;
+
+    font-size: 11px;
+
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  /* VIEW MODE EDIT BUTTON */
+
+  .edit-btn {
+    color: #ffffff;
+
+    background: linear-gradient(135deg, #158346, #249b5b);
+
+    box-shadow: 0 6px 16px rgba(21, 131, 70, 0.18);
+  }
+
+  .edit-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 9px 20px rgba(21, 131, 70, 0.25);
+  }
+
+  /* SAVE */
+
+  .save-btn {
+    color: #ffffff;
+
+    background: linear-gradient(135deg, #158346, #249b5b);
+
+    box-shadow: 0 6px 16px rgba(21, 131, 70, 0.18);
+  }
+
+  .save-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 9px 20px rgba(21, 131, 70, 0.25);
+  }
+
+  /* CANCEL */
+
+  .cancel-btn {
+    color: #4c6255;
+
+    background: #ffffff;
+
+    border-color: #d5e5dc !important;
+  }
+
+  .cancel-btn:hover {
+    background: #f5faf7;
+
+    border-color: #bcd9c6 !important;
+
+    transform: translateY(-1px);
+  }
+
+  /* =========================================================
+   DOCUMENT STYLE CARD
+   ========================================================= */
+
+  .document-card {
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 20px;
+
+    border-radius: 14px;
+
+    border: 1px solid #dcefe3;
+
+    background: linear-gradient(135deg, #f1faf4, #ffffff);
+  }
+
+  .document-card::before {
+    content: "";
+
+    position: absolute;
+
+    width: 90px;
+    height: 90px;
+
+    right: -30px;
+    bottom: -35px;
+
+    border-radius: 50%;
+
+    background: rgba(25, 135, 84, 0.055);
+  }
+
+  .document-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 13px;
+
+    border-radius: 12px;
+
+    background: #dff4e6;
+
+    color: #167342;
+
+    font-size: 19px;
+
+    font-weight: 900;
+  }
+
+  .document-card h4 {
+    margin: 0;
+
+    color: #173f2b;
+
+    font-size: 15px;
+
+    font-weight: 800;
+  }
+
+  .document-card p {
+    margin: 8px 0 0;
+
+    color: #718279;
+
+    font-size: 11px;
+
+    line-height: 1.65;
+  }
+
+  .document-points {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+    margin-top: 18px;
+  }
+
+  .document-point {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 9px;
+
+    color: #4c6657;
+
+    font-size: 11px;
+
+    line-height: 1.45;
+  }
+
+  .document-point::before {
+    content: "✓";
+
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+
+    background: #e3f5e9;
+
+    color: #16834a;
+
+    font-size: 9px;
+
+    font-weight: 900;
+  }
+
+  /* =========================================================
+   EDIT MODE STATUS
+   ========================================================= */
+
+  .edit-status {
+    display: none;
+
+    margin-bottom: 17px;
+
+    padding: 9px 12px;
+
+    border-radius: 9px;
+
+    background: #eef9f2;
+
+    border: 1px solid #d2eadb;
+
+    color: #197443;
+
+    font-size: 10px;
+
+    font-weight: 750;
+  }
+
+  .business-form.editing + .edit-status {
+    display: block;
+  }
+
+  /* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+  @media (max-width: 950px) {
+    .business-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .business-hero {
+      padding: 24px;
+
+      border-radius: 16px;
+    }
+
+    .business-hero h2 {
+      font-size: 23px;
+    }
+
+    .business-hero p {
+      font-size: 12px;
+    }
+
+    .business-panel {
+      padding: 18px;
+
+      border-radius: 15px;
+    }
+
+    .business-form {
+      grid-template-columns: 1fr;
+
+      gap: 13px;
+    }
+
+    .business-form .wide {
+      grid-column: auto;
+    }
+
+    .business-actions {
+      grid-column: auto;
+
+      justify-content: stretch;
+    }
+
+    .business-actions button {
+      flex: 1;
+
+      min-width: 0;
+
+      padding-left: 10px;
+
+      padding-right: 10px;
+    }
+
+    .document-card {
+      display: block;
+    }
+
+    .document-icon {
+      margin-bottom: 12px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .business-hero {
+      padding: 20px;
+    }
+
+    .business-hero h2 {
+      font-size: 21px;
+    }
+
+    .business-panel {
+      padding: 15px;
+    }
+
+    .business-form input,
+    .business-form textarea {
+      padding: 10px 11px;
+
+      font-size: 12px;
+    }
+
+    .business-actions {
+      flex-direction: column;
+    }
+
+    .business-actions button {
+      width: 100%;
+
+      flex: none;
+    }
+  }
+
+  /* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+  @keyframes heroIn {
+    from {
+      opacity: 0;
+
+      transform: translateY(-12px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes panelIn {
+    from {
+      opacity: 0;
+
+      transform: translateY(15px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes floatCircle {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+
+    50% {
+      transform: translate(-12px, 12px);
+    }
+  }
+</style>
+
+<div class="business-page">
+  <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+  <section class="business-hero">
+    <div class="business-hero-content">
+      <span class="section-kicker"> BRAND & CONTACT </span>
+
+      <h2>Business Details</h2>
+
+      <p>
+        View and maintain the business information that appears on your printed
+        order bill.
+      </p>
+    </div>
+  </section>
+
+  <!-- =====================================================
+         MAIN GRID
+         ===================================================== -->
+
+  <div class="business-grid">
+    <!-- =================================================
+             BUSINESS INFORMATION
+             ================================================= -->
+
+    <section class="business-panel">
+      <div class="panel-heading">
+        <span class="section-kicker"> BUSINESS INFORMATION </span>
+
+        <h3>Company Details</h3>
+
+        <p>
+          Your saved business information. Click Edit when you want to make
+          changes.
+        </p>
+      </div>
+
+      <!-- EDIT STATUS -->
+
+      <div class="edit-status" id="editStatus">
+        Editing mode is active. Update the details and click Save Changes.
+      </div>
+
+      <form class="business-form" id="businessForm" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- BUSINESS NAME -->
+
+        <label>
+          Business Name
+
+          <input
+            name="business_name"
+            value="{{settings.business_name}}"
+            required
+            disabled
+          />
+        </label>
+
+        <!-- PHONE -->
+
+        <label>
+          Phone
+
+          <input name="phone" value="{{settings.phone or ''}}" disabled />
+        </label>
+
+        <!-- EMAIL -->
+
+        <label>
+          Email
+
+          <input
+            name="email"
+            value="{{settings.email or ''}}"
+            type="email"
+            disabled
+          />
+        </label>
+
+        <!-- GSTIN -->
+
+        <label>
+          GSTIN
+
+          <span class="muted"> (if applicable) </span>
+
+          <input name="gstin" value="{{settings.gstin or ''}}" disabled />
+        </label>
+
+        <!-- STATE -->
+
+        <label>
+          State
+
+          <input name="state" value="{{settings.state or ''}}" disabled />
+        </label>
+
+        <!-- STATE CODE -->
+
+        <label>
+          State Code
+
+          <input
+            name="state_code"
+            value="{{settings.state_code or ''}}"
+            disabled
+          />
+        </label>
+
+        <!-- PLACE OF SUPPLY -->
+
+        <label>
+          Place of Supply
+
+          <input
+            name="place_of_supply"
+            value="{{settings.place_of_supply or ''}}"
+            disabled
+          />
+        </label>
+
+        <!-- ADDRESS -->
+
+        <label class="wide">
+          Business Address
+
+          <textarea name="address" rows="4" disabled>
+{{settings.address or ''}}</textarea
+          >
+        </label>
+
+        <!-- =================================================
+                     ACTIONS
+                     ================================================= -->
+
+        <div class="business-actions" id="viewActions">
+          <button type="button" class="edit-btn" onclick="enableBusinessEdit()">
+            ✎ Edit Business Details
+          </button>
+        </div>
+
+        <div class="business-actions" id="editActions" style="display: none">
+          <button
+            type="button"
+            class="cancel-btn"
+            onclick="cancelBusinessEdit()"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="save-btn">✓ Save Changes</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================
+             DOCUMENT STYLE
+             ================================================= -->
+
+    <section class="business-panel">
+      <div class="panel-heading">
+        <span class="section-kicker"> DOCUMENT STYLE </span>
+
+        <h3>Order Bill</h3>
+
+        <p>
+          The printed document is designed as an internal distributor order and
+          settlement record.
+        </p>
+      </div>
+
+      <div class="document-card">
+        <div class="document-icon">₹</div>
+
+        <h4>Distributor Order Bill</h4>
+
+        <p>
+          Your saved business information can appear on the printed order bill
+          together with product and settlement details.
+        </p>
+
+        <div class="document-points">
+          <div class="document-point">Rate-wise product totals</div>
+
+          <div class="document-point">Distributor order information</div>
+
+          <div class="document-point">Cash settlement terms</div>
+
+          <div class="document-point">Business contact details</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+   BUSINESS DETAILS VIEW / EDIT MODE
+   ========================================================= */
+
+  const businessForm = document.getElementById("businessForm");
+
+  const viewActions = document.getElementById("viewActions");
+
+  const editActions = document.getElementById("editActions");
+
+  const editStatus = document.getElementById("editStatus");
+
+  const businessFields = businessForm.querySelectorAll("input, textarea");
+
+  /*
+   Save original values.
+
+   This allows Cancel to restore exactly what
+   was shown before Edit was clicked.
+*/
+
+  const originalBusinessValues = {};
+
+  businessFields.forEach(function (field) {
+    originalBusinessValues[field.name] = field.value;
+  });
+
+  /* =========================================================
+   ENABLE EDIT
+   ========================================================= */
+
+  function enableBusinessEdit() {
+    businessFields.forEach(function (field) {
+      field.disabled = false;
+    });
+
+    businessForm.classList.add("editing");
+
+    viewActions.style.display = "none";
+
+    editActions.style.display = "flex";
+
+    editStatus.style.display = "block";
+
+    /*
+       Focus the first field so the user immediately
+       knows that editing mode is active.
+    */
+
+    const firstField = businessForm.querySelector("input:not([type='hidden'])");
+
+    if (firstField) {
+      firstField.focus();
+    }
+  }
+
+  /* =========================================================
+   CANCEL EDIT
+   ========================================================= */
+
+  function cancelBusinessEdit() {
+    /*
+       Restore original values.
+    */
+
+    businessFields.forEach(function (field) {
+      if (originalBusinessValues.hasOwnProperty(field.name)) {
+        field.value = originalBusinessValues[field.name];
+      }
+
+      field.disabled = true;
+    });
+
+    businessForm.classList.remove("editing");
+
+    viewActions.style.display = "flex";
+
+    editActions.style.display = "none";
+
+    editStatus.style.display = "none";
+  }
+</script>
+
+{% endblock %}

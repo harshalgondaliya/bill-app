@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Local database backups
+*.db.bak
+*.sqlite.bak
+
+# Generated files
+dist/
+build/
+*.egg-info/
+# Business data and local secrets — never commit to a public repository
+database/*.db
+migration/*.sqlite3
+temp/
+
+# Private business data snapshots
+migration/database_manifest_pre_migration.json
+database_backup/*.sqlite3

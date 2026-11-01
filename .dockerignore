@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.example
+database/*.db
+migration/*.sqlite3
+temp
+build
+dist
+*.spec
+database_backup/*.sqlite3

@@ -1,0 +1,1148 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='images/Business Icon.webp') }}"
+    />
+
+    <!-- Load icon CSS without blocking the first render/navigation. -->
+
+    <link
+      rel="preload"
+      as="style"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
+    />
+
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      />
+    </noscript>
+
+    <title>
+      {{ app_settings.business_name if app_settings else "Bhumi Ice-Cream" }}
+    </title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      /* Staff accounts are strictly read-only. Hide write forms and edit affordances;
+         backend authorization remains the actual security boundary. */
+      body.role-staff form[method="post"],
+      body.role-staff a[href*="/orders/edit/"],
+      body.role-staff a[href="/orders/new"] { display: none !important; }
+
+      /* Password changes are account-security actions, not business edits.
+         Staff must always be able to complete a forced password change. */
+      body.role-staff .security-card form[method="post"] {
+        display: block !important;
+      }
+    </style>
+
+    <style>
+      /* =========================================================
+
+       MOBILE RESPONSIVE BASE LAYOUT
+
+       Desktop/Laptop layout remains unchanged.
+
+       These rules activate only on smaller screens.
+
+       ========================================================= */
+
+      .brand-home {
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .brand-home:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+
+      .brand-home:hover {
+        opacity: 0.92;
+      }
+
+      @media screen and (max-width: 760px) {
+        /* ---------- Main shell ---------- */
+
+        .shell {
+          display: flex !important;
+
+          flex-direction: column !important;
+
+          width: 100% !important;
+
+          min-height: 100vh !important;
+
+          overflow-x: hidden !important;
+        }
+
+        /* =======================================================
+
+         SIDEBAR BECOMES MOBILE HEADER
+
+         ======================================================= */
+
+        .shell > aside {
+          width: 100% !important;
+
+          min-width: 0 !important;
+
+          height: auto !important;
+
+          min-height: auto !important;
+
+          position: relative !important;
+
+          top: auto !important;
+
+          left: auto !important;
+
+          box-sizing: border-box !important;
+
+          padding: 12px !important;
+
+          display: block !important;
+        }
+
+        /* ---------- Mobile header row ---------- */
+
+        .mobile-header {
+          width: 100% !important;
+
+          box-sizing: border-box !important;
+
+          display: flex !important;
+
+          align-items: center !important;
+
+          justify-content: space-between !important;
+
+          gap: 10px !important;
+        }
+
+        /* ---------- Brand area ---------- */
+
+        .mobile-brand {
+          min-width: 0 !important;
+
+          display: flex !important;
+
+          align-items: center !important;
+
+          flex: 1 1 auto !important;
+        }
+
+        .brand-home {
+          min-width: 0 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          flex: 1 1 auto !important;
+          color: inherit !important;
+          text-decoration: none !important;
+        }
+
+        .brand-home:focus-visible {
+          outline: 3px solid currentColor;
+          outline-offset: 3px;
+          border-radius: 8px;
+        }
+
+        .brandmark {
+          display: inline-flex !important;
+
+          flex: 0 0 auto !important;
+
+          vertical-align: middle !important;
+
+          margin-right: 8px !important;
+        }
+
+        .brandmark img {
+          width: 42px !important;
+
+          height: 42px !important;
+
+          object-fit: cover !important;
+
+          border-radius: 8px !important;
+        }
+
+        .brand {
+          display: block !important;
+
+          min-width: 0 !important;
+
+          max-width: calc(100% - 50px) !important;
+
+          font-size: 16px !important;
+
+          line-height: 1.2 !important;
+
+          overflow-wrap: anywhere !important;
+        }
+
+        .brand small {
+          display: block !important;
+
+          font-size: 10px !important;
+
+          margin-top: 2px !important;
+        }
+
+        /* =======================================================
+
+         MOBILE TOGGLE BUTTON
+
+         ======================================================= */
+
+        .mobile-menu-toggle {
+          flex: 0 0 auto !important;
+
+          width: 44px !important;
+
+          height: 44px !important;
+
+          padding: 0 !important;
+
+          display: inline-flex !important;
+
+          align-items: center !important;
+
+          justify-content: center !important;
+
+          border: 0 !important;
+
+          border-radius: 10px !important;
+
+          cursor: pointer !important;
+
+          font-size: 20px !important;
+
+          -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .mobile-menu-toggle:focus-visible {
+          outline: 3px solid currentColor !important;
+
+          outline-offset: 2px !important;
+        }
+
+        /* =======================================================
+
+         NAVIGATION
+
+         Hidden until toggle is clicked.
+
+         ======================================================= */
+
+        .shell > aside nav {
+          width: 100% !important;
+
+          margin-top: 12px !important;
+
+          display: none !important;
+
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+          gap: 7px !important;
+        }
+
+        /* When JavaScript adds .mobile-nav-open */
+
+        .shell > aside.mobile-nav-open nav {
+          display: grid !important;
+        }
+
+        /* ---------- Navigation buttons ---------- */
+
+        .shell > aside nav a {
+          min-width: 0 !important;
+
+          width: 100% !important;
+
+          box-sizing: border-box !important;
+
+          padding: 9px 5px !important;
+
+          display: flex !important;
+
+          flex-direction: column !important;
+
+          align-items: center !important;
+
+          justify-content: center !important;
+
+          text-align: center !important;
+
+          gap: 3px !important;
+
+          font-size: 18px !important;
+
+          line-height: 1.1 !important;
+
+          border-radius: 9px !important;
+        }
+
+        .shell > aside nav a > i {
+          display: block !important;
+          font-size: 1em !important;
+          line-height: 1 !important;
+        }
+
+        .shell > aside nav a span {
+          display: block !important;
+
+          font-size: 9px !important;
+
+          line-height: 1.15 !important;
+
+          white-space: normal !important;
+        }
+
+        /* ---------- Sidebar note ---------- */
+
+        .side-note {
+          margin-top: 10px !important;
+
+          padding: 9px 10px !important;
+
+          font-size: 10px !important;
+        }
+
+        .side-note span {
+          display: block !important;
+
+          margin-top: 2px !important;
+
+          line-height: 1.3 !important;
+        }
+
+        /* =======================================================
+
+         MAIN CONTENT
+
+         ======================================================= */
+
+        .shell > main {
+          width: 100% !important;
+
+          min-width: 0 !important;
+
+          box-sizing: border-box !important;
+
+          padding: 0 12px 24px !important;
+
+          overflow-x: hidden !important;
+        }
+
+        /* =======================================================
+
+         TOP BAR
+
+         ======================================================= */
+
+        .topbar {
+          width: 100% !important;
+
+          min-width: 0 !important;
+
+          box-sizing: border-box !important;
+
+          display: flex !important;
+
+          align-items: center !important;
+
+          justify-content: space-between !important;
+
+          gap: 10px !important;
+
+          padding: 14px 0 !important;
+        }
+
+        .topbar > div {
+          min-width: 0 !important;
+
+          flex: 1 1 auto !important;
+        }
+
+        .topbar h1 {
+          margin: 2px 0 0 !important;
+
+          font-size: 21px !important;
+
+          line-height: 1.2 !important;
+
+          overflow-wrap: anywhere !important;
+        }
+
+        .eyebrow {
+          font-size: 9px !important;
+
+          letter-spacing: 0.08em !important;
+        }
+
+        .top-action {
+          flex: 0 0 auto !important;
+
+          white-space: nowrap !important;
+
+          min-height: 40px !important;
+
+          padding: 9px 12px !important;
+
+          font-size: 12px !important;
+        }
+
+        /* ---------- Flash messages ---------- */
+
+        .flash {
+          width: 100% !important;
+
+          box-sizing: border-box !important;
+
+          overflow-wrap: anywhere !important;
+        }
+      }
+
+      /* =========================================================
+
+       SMALL PHONES
+
+       ========================================================= */
+
+      @media screen and (max-width: 500px) {
+        .shell > aside {
+          padding: 10px 9px !important;
+        }
+
+        .brandmark img {
+          width: 38px !important;
+
+          height: 38px !important;
+        }
+
+        .brand {
+          font-size: 14px !important;
+        }
+
+        .brand small {
+          font-size: 9px !important;
+        }
+
+        /* ---------- Toggle ---------- */
+
+        .mobile-menu-toggle {
+          width: 40px !important;
+
+          height: 40px !important;
+
+          border-radius: 9px !important;
+
+          font-size: 18px !important;
+        }
+
+        /* ---------- Navigation ---------- */
+
+        .shell > aside nav {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+
+          gap: 5px !important;
+        }
+
+        .shell > aside nav a {
+          padding: 8px 3px !important;
+
+          font-size: 16px !important;
+
+          border-radius: 8px !important;
+        }
+
+        .shell > aside nav a span {
+          font-size: 8px !important;
+        }
+
+        .side-note {
+          display: none !important;
+        }
+
+        /* ---------- Main ---------- */
+
+        .shell > main {
+          padding-left: 9px !important;
+
+          padding-right: 9px !important;
+
+          padding-bottom: 20px !important;
+        }
+
+        /* ---------- Topbar ---------- */
+
+        .topbar {
+          align-items: center !important;
+
+          gap: 7px !important;
+
+          padding: 11px 0 !important;
+        }
+
+        .topbar h1 {
+          font-size: 18px !important;
+        }
+
+        .top-action {
+          min-height: 37px !important;
+
+          padding: 8px 9px !important;
+
+          font-size: 11px !important;
+        }
+      }
+
+      /* =========================================================
+
+       VERY SMALL PHONES
+
+       ========================================================= */
+
+      @media screen and (max-width: 360px) {
+        .shell > aside nav {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+
+        .shell > aside nav a {
+          padding-left: 2px !important;
+
+          padding-right: 2px !important;
+        }
+
+        .shell > aside nav a span {
+          font-size: 7px !important;
+        }
+
+        .topbar h1 {
+          font-size: 17px !important;
+        }
+
+        .top-action {
+          font-size: 10px !important;
+
+          padding-left: 7px !important;
+
+          padding-right: 7px !important;
+        }
+      }
+
+      /* =========================================================
+
+       DESKTOP SAFETY
+
+
+
+       The toggle is ONLY a mobile feature.
+
+       Desktop/laptop navigation remains normal.
+
+       ========================================================= */
+
+      @media screen and (min-width: 761px) {
+        .mobile-header {
+          display: block !important;
+        }
+
+        .mobile-menu-toggle {
+          display: none !important;
+        }
+
+        .shell > aside nav {
+          display: block !important;
+        }
+      }
+
+      /* =========================================================
+         MODERN POLISH — visual-only overrides
+         Keeps existing routes, page content and menu behavior.
+         ========================================================= */
+      :root {
+        --modern-ink: #172033;
+        --modern-muted: #697386;
+        --modern-line: #e8ebf1;
+        --modern-accent: #4776e6;
+        --modern-accent-deep: #315bd0;
+        --modern-surface: #ffffff;
+        --modern-canvas: #f5f7fb;
+        --modern-radius: 18px;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        color: var(--modern-ink);
+        background: var(--modern-canvas);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .shell {
+        background: var(--modern-canvas) !important;
+        min-height: 100vh;
+      }
+      .shell > aside {
+        box-sizing: border-box;
+        background: linear-gradient(
+          165deg,
+          #ffffff 0%,
+          #f7f9ff 100%
+        ) !important;
+        border-right: 1px solid rgba(224, 229, 239, 0.9) !important;
+        box-shadow: 8px 0 32px rgba(31, 48, 83, 0.035);
+      }
+      .mobile-header {
+        padding: 8px 5px 18px;
+        border-bottom: 1px solid var(--modern-line);
+      }
+      .brand-home {
+        gap: 2px;
+        border-radius: 14px;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+      .brand-home:hover {
+        opacity: 1;
+        background: rgba(71, 118, 230, 0.055);
+      }
+      .brandmark img {
+        box-shadow: 0 5px 14px rgba(23, 32, 51, 0.12);
+        border: 2px solid #fff;
+      }
+      .brand {
+        color: var(--modern-ink);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+      }
+      .brand small {
+        color: var(--modern-muted);
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .mobile-menu-toggle {
+        color: var(--modern-ink) !important;
+        background: #fff !important;
+        border: 1px solid var(--modern-line) !important;
+        box-shadow: 0 4px 12px rgba(31, 48, 83, 0.07);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          background 0.2s ease;
+      }
+      .mobile-menu-toggle:hover {
+        background: #f1f5ff !important;
+        box-shadow: 0 7px 18px rgba(49, 91, 208, 0.13);
+        transform: translateY(-1px);
+      }
+      .shell > aside nav {
+        padding-top: 17px;
+      }
+      .shell > aside nav a {
+        position: relative;
+        box-sizing: border-box;
+        margin: 4px 0;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        color: #5d687c !important;
+        background: transparent !important;
+        border: 1px solid transparent;
+        border-radius: 13px !important;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 650;
+        transition:
+          color 0.18s ease,
+          background 0.18s ease,
+          border-color 0.18s ease,
+          transform 0.18s ease;
+      }
+      .shell > aside nav a > i {
+        width: 21px;
+        min-width: 21px;
+        color: #7a8baa;
+        text-align: center;
+        font-size: 16px;
+        transition:
+          color 0.18s ease,
+          transform 0.18s ease;
+      }
+      .shell > aside nav a span {
+        font-size: inherit;
+      }
+      .shell > aside nav a:hover {
+        color: var(--modern-accent-deep) !important;
+        background: #edf3ff !important;
+        border-color: #e2eaff;
+        transform: translateX(2px);
+      }
+      .shell > aside nav a:hover > i {
+        color: var(--modern-accent);
+        transform: scale(1.08);
+      }
+      .shell > aside nav a:focus-visible {
+        outline: 3px solid rgba(71, 118, 230, 0.35);
+        outline-offset: 2px;
+      }
+      .side-note {
+        margin: 22px 3px 4px !important;
+        padding: 14px !important;
+        color: #52617a;
+        background: linear-gradient(135deg, #edf3ff, #f7f9ff) !important;
+        border: 1px solid #e0e9ff;
+        border-radius: 14px;
+        line-height: 1.5;
+      }
+      .side-note b {
+        color: #294eaa;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .side-note span {
+        color: #65728a;
+      }
+      .shell > main {
+        min-width: 0;
+        background: var(--modern-canvas);
+      }
+      .topbar {
+        margin-bottom: 18px;
+        padding: 18px 0 20px;
+        border-bottom: 1px solid var(--modern-line);
+      }
+      .topbar h1 {
+        color: var(--modern-ink);
+        letter-spacing: -0.045em;
+        font-weight: 800;
+      }
+      .eyebrow {
+        color: var(--modern-accent) !important;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+      }
+      .top-action {
+        border-radius: 11px !important;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .top-action:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 7px 18px rgba(31, 48, 83, 0.12);
+      }
+      .flash {
+        border-radius: 12px;
+        box-shadow: 0 5px 16px rgba(31, 48, 83, 0.04);
+      }
+      /* Consistent finishing for common page elements without changing layout. */
+      .shell
+        > main
+        :is(.card, .panel, .stat-card, .summary-card, .table-wrap, .form-card) {
+        border-radius: var(--modern-radius);
+        box-shadow: 0 8px 26px rgba(31, 48, 83, 0.045);
+      }
+      .shell > main :is(input, select, textarea) {
+        border-radius: 10px;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .shell > main :is(input, select, textarea):focus {
+        border-color: #8eabff;
+        box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.12);
+        outline: none;
+      }
+      .shell > main :is(button, .btn, a.button) {
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease,
+          filter 0.18s ease;
+      }
+      .shell > main :is(button, .btn, a.button):hover {
+        filter: brightness(1.015);
+      }
+      ::selection {
+        color: #172033;
+        background: #dbe7ff;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      @media screen and (max-width: 760px) {
+        .shell > aside {
+          background: rgba(255, 255, 255, 0.97) !important;
+          border-right: 0 !important;
+          border-bottom: 1px solid var(--modern-line) !important;
+          box-shadow: 0 8px 24px rgba(31, 48, 83, 0.055);
+          border-radius: 0 0 18px 18px;
+        }
+        .mobile-header {
+          padding: 0 0 11px;
+          border-bottom: 0;
+        }
+        .shell > aside nav {
+          padding-top: 0;
+        }
+        .shell > aside.mobile-nav-open nav {
+          margin-top: 12px !important;
+          padding: 10px;
+          background: #f7f9ff;
+          border: 1px solid var(--modern-line);
+          border-radius: 15px;
+        }
+        .shell > aside nav a {
+          margin: 0 !important;
+          padding: 10px 5px !important;
+          gap: 6px !important;
+          color: #58657b !important;
+          background: #fff !important;
+          border: 1px solid #edf0f6 !important;
+          box-shadow: 0 2px 6px rgba(31, 48, 83, 0.025);
+          transform: none !important;
+        }
+        .shell > aside nav a > i {
+          color: var(--modern-accent) !important;
+          font-size: 17px !important;
+        }
+        .shell > aside nav a span {
+          font-size: 9px !important;
+          font-weight: 650;
+        }
+        .shell > aside nav a:hover {
+          background: #edf3ff !important;
+          border-color: #dce7ff !important;
+        }
+        .shell > main {
+          padding-top: 4px;
+        }
+        .topbar {
+          margin-bottom: 12px;
+          border-bottom-color: #e7ebf3;
+        }
+      }
+      @media (max-width: 500px) {
+        .brandmark img {
+          box-shadow: 0 4px 10px rgba(23, 32, 51, 0.1);
+        }
+        .shell > aside.mobile-nav-open nav {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+        .shell > aside nav a {
+          min-height: 60px;
+        }
+      }
+
+      /* Refined brand lockup: keep the business name on one clean line. */
+      .mobile-brand {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+      }
+
+      .brand-home {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: fit-content;
+        max-width: 100%;
+        min-width: 0 !important;
+        color: inherit !important;
+        text-decoration: none !important;
+      }
+
+      .brandmark {
+        flex: 0 0 auto !important;
+        margin-right: 0 !important;
+      }
+
+      .brandmark img {
+        display: block;
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 12px !important;
+      }
+
+      .brand-home .brand {
+        display: block !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0;
+        color: var(--modern-ink);
+        font-size: 19px !important;
+        font-weight: 800;
+        line-height: 1.2 !important;
+        letter-spacing: -0.5px;
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+      }
+
+      .brand-home .brand small {
+        display: block !important;
+        margin-top: 4px !important;
+        color: var(--modern-muted);
+        font-size: 9px !important;
+        font-weight: 600;
+        line-height: 1.3 !important;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      @media screen and (max-width: 500px) {
+        .brand-home {
+          gap: 8px !important;
+        }
+        .brandmark img {
+          width: 38px !important;
+          height: 38px !important;
+          border-radius: 10px !important;
+        }
+        .brand-home .brand {
+          font-size: 16px !important;
+          letter-spacing: -0.35px;
+        }
+        .brand-home .brand small {
+          margin-top: 3px !important;
+          font-size: 8px !important;
+          letter-spacing: 0.45px;
+        }
+      }
+
+      @media screen and (max-width: 360px) {
+        .brand-home {
+          gap: 6px !important;
+        }
+        .brandmark img {
+          width: 34px !important;
+          height: 34px !important;
+        }
+        .brand-home .brand {
+          font-size: 14px !important;
+        }
+        .brand-home .brand small {
+          font-size: 7px !important;
+          letter-spacing: 0.3px;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="role-{{ current_user.role if current_user else 'public' }}">
+    <div class="shell">
+      <!-- =========================================================
+
+       SIDEBAR / MOBILE TOP NAVIGATION
+
+       ========================================================= -->
+
+      <aside>
+        <!-- Mobile header -->
+
+        <div class="mobile-header">
+          <div class="mobile-brand">
+            <a class="brand-home" href="/" aria-label="Go to dashboard">
+              <div class="brandmark">
+                <img
+                  src="{{ url_for('static', filename='images/Business Icon.webp') }}"
+                  alt="Ganpati"
+                />
+              </div>
+              <div class="brand">
+                Bhumi Ice Cream
+                <small>Distributor Order Desk</small>
+              </div>
+            </a>
+          </div>
+
+          <!-- Mobile menu toggle -->
+
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobileMenuToggle"
+            aria-label="Open navigation menu"
+            aria-controls="mobileNavigation"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+
+        <nav id="mobileNavigation">
+          {% if current_user and current_user.role != 'distributor' %}
+            {% if current_user.role == 'owner' or can_view_module('dashboard') %}<a href="/"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>{% endif %}
+            {% if current_user.role == 'owner' %}<a href="/orders/new"><i class="fa-solid fa-circle-plus"></i><span>New Order</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('bills') %}<a href="/history"><i class="fa-solid fa-receipt"></i><span>Order History</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('products') %}<a href="/products"><i class="fa-solid fa-boxes-stacked"></i><span>Products</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('distributors') %}<a href="/distributors"><i class="fa-solid fa-users"></i><span>Distributors</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('reports') %}<a href="/reports"><i class="fa-solid fa-chart-column"></i><span>Reports</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('payments') %}<a href="/payments"><i class="fa-solid fa-money-bill-transfer"></i><span>Payments</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('expenses') %}<a href="/expenses"><i class="fa-solid fa-wallet"></i><span>Expenses</span></a>{% endif %}
+            {% if current_user.role == 'owner' or can_view_module('settings') %}<a href="/settings"><i class="fa-solid fa-gear"></i><span>Business Details</span></a>{% endif %}
+            {% if current_user.role == 'owner' %}<a href="/admin/users"><i class="fa-solid fa-user-shield"></i><span>User Access</span></a>{% endif %}
+            {% if current_user.role == 'owner' %}<a href="/admin/audit-logs"><i class="fa-solid fa-clipboard-list"></i><span>Activity Logs</span></a>{% endif %}
+            <a href="/account/change-password"><i class="fa-solid fa-key"></i><span>Account Security</span></a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout · {{ current_user.display_name }}</span></a>
+          {% endif %}
+        </nav>
+
+        <!-- Sidebar note -->
+
+        <div class="side-note">
+          <b>Daily flow</b>
+
+          <span> Products → Distributor → Order → Settlement </span>
+        </div>
+      </aside>
+
+      <!-- =========================================================
+
+       MAIN CONTENT
+
+       ========================================================= -->
+
+      <main>
+        <!-- Flash Messages -->
+
+        {% with msgs=get_flashed_messages(with_categories=true) %} {% for
+        cat,msg in msgs %}
+
+        <div class="flash {{cat}}">{{msg}}</div>
+
+        {% endfor %} {% endwith %}
+
+        <!-- Page Content -->
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <!-- =========================================================
+
+     MOBILE MENU JAVASCRIPT
+
+     ========================================================= -->
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const aside = document.querySelector(".shell > aside");
+
+        const toggleButton = document.getElementById("mobileMenuToggle");
+
+        const navigation = document.getElementById("mobileNavigation");
+
+        if (!aside || !toggleButton || !navigation) {
+          return;
+        }
+
+        function closeMobileMenu() {
+          aside.classList.remove("mobile-nav-open");
+
+          toggleButton.setAttribute("aria-expanded", "false");
+
+          toggleButton.setAttribute("aria-label", "Open navigation menu");
+
+          const icon = toggleButton.querySelector("i");
+
+          if (icon) {
+            icon.classList.remove("fa-xmark");
+
+            icon.classList.add("fa-bars");
+          }
+        }
+
+        function openMobileMenu() {
+          aside.classList.add("mobile-nav-open");
+
+          toggleButton.setAttribute("aria-expanded", "true");
+
+          toggleButton.setAttribute("aria-label", "Close navigation menu");
+
+          const icon = toggleButton.querySelector("i");
+
+          if (icon) {
+            icon.classList.remove("fa-bars");
+
+            icon.classList.add("fa-xmark");
+          }
+        }
+
+        function toggleMobileMenu() {
+          const isOpen = aside.classList.contains("mobile-nav-open");
+
+          if (isOpen) {
+            closeMobileMenu();
+          } else {
+            openMobileMenu();
+          }
+        }
+
+        /* Toggle menu */
+
+        toggleButton.addEventListener("click", toggleMobileMenu);
+
+        /* Close after clicking a navigation link */
+
+        navigation.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            closeMobileMenu();
+          });
+        });
+
+        /* Close with Escape */
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") {
+            closeMobileMenu();
+          }
+        });
+
+        /* If user rotates/resizes back to desktop,
+
+       make sure mobile menu state is cleared. */
+
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 760) {
+            closeMobileMenu();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

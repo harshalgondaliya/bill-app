@@ -1,0 +1,1835 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   REPORT DASHBOARD
+   ========================================================= */
+
+.reports-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    position: relative;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.report-hero {
+    position: relative;
+    overflow: hidden;
+
+    min-height: 190px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 34px 38px;
+
+    margin-bottom: 22px;
+
+    border-radius: 22px;
+
+    border: 1px solid #cfe9d8;
+
+    background:
+        linear-gradient(
+            120deg,
+            #eaf8ef 0%,
+            #f7fcf9 48%,
+            #ffffff 100%
+        );
+
+    box-shadow:
+        0 12px 35px rgba(18, 111, 60, 0.09);
+
+    animation: heroIn .55s ease both;
+}
+
+
+/* Decorative circles */
+
+.report-hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 240px;
+    height: 240px;
+
+    right: -60px;
+    top: -100px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(25, 135, 84, 0.09);
+
+    animation: floatingCircle 7s ease-in-out infinite;
+}
+
+
+.report-hero::after {
+    content: "";
+
+    position: absolute;
+
+    width: 150px;
+    height: 150px;
+
+    right: 150px;
+    bottom: -90px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(25, 135, 84, 0.055);
+
+    animation: floatingCircle 9s ease-in-out infinite reverse;
+}
+
+
+.report-pdf-btn { position:relative; z-index:3; flex-shrink:0; display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 15px; border:1px solid #cfe3d6; border-radius:10px; background:#fff; color:#16834b; text-decoration:none; font-size:11px; font-weight:850; box-shadow:0 5px 14px rgba(22,131,75,.08); transition:.18s ease; }
+.report-pdf-btn:hover { background:#eaf7ef; border-color:#afd4bd; transform:translateY(-1px); }
+.report-pdf-btn span { width:23px; height:23px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; background:#eaf7ef; }
+
+.report-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+
+.section-kicker {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    color: #16834a;
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.7px;
+
+    margin-bottom: 8px;
+}
+
+
+.section-kicker::before {
+    content: "";
+
+    width: 22px;
+    height: 2px;
+
+    border-radius: 10px;
+
+    background: #1b9856;
+}
+
+
+.report-hero h2 {
+    margin: 0;
+
+    color: #103a26;
+
+    font-size: 30px;
+
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+
+.report-hero p {
+    max-width: 720px;
+
+    margin: 9px 0 0;
+
+    color: #63776b;
+
+    font-size: 14px;
+
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   KPI CARDS
+   ========================================================= */
+
+.report-cards {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 15px;
+
+    margin-bottom: 18px;
+}
+
+
+.report-card {
+    position: relative;
+
+    overflow: hidden;
+
+    min-height: 135px;
+
+    padding: 20px;
+
+    border-radius: 17px;
+
+    background: #ffffff;
+
+    border: 1px solid #deebe3;
+
+    box-shadow:
+        0 7px 22px rgba(20, 100, 55, 0.055);
+
+    animation: cardIn .55s ease both;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+}
+
+
+/* Staggered animation */
+
+.report-card:nth-child(1) {
+    animation-delay: .05s;
+}
+
+.report-card:nth-child(2) {
+    animation-delay: .10s;
+}
+
+.report-card:nth-child(3) {
+    animation-delay: .15s;
+}
+
+.report-card:nth-child(4) {
+    animation-delay: .20s;
+}
+
+.report-card:nth-child(5) {
+    animation-delay: .25s;
+}
+
+
+.report-card:hover {
+    transform: translateY(-6px);
+
+    border-color: #b9ddc6;
+
+    box-shadow:
+        0 15px 30px rgba(20, 100, 55, 0.12);
+}
+
+
+/* Top green line */
+
+.report-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #168a4b,
+            #6ac58c,
+            transparent
+        );
+
+    transform: scaleX(.35);
+
+    transform-origin: left;
+
+    transition: transform .3s ease;
+}
+
+
+.report-card:hover::before {
+    transform: scaleX(1);
+}
+
+
+/* Decorative circle */
+
+.report-card::after {
+    content: "";
+
+    position: absolute;
+
+    width: 90px;
+    height: 90px;
+
+    right: -35px;
+    bottom: -40px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(25, 135, 84, 0.045);
+
+    transition:
+        transform .35s ease;
+}
+
+
+.report-card:hover::after {
+    transform: scale(1.5);
+}
+
+
+.report-card span {
+    display: block;
+
+    color: #718279;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: .7px;
+
+    text-transform: uppercase;
+}
+
+
+.report-card b {
+    display: block;
+
+    margin-top: 10px;
+
+    color: #153d29;
+
+    font-size: 23px;
+
+    font-weight: 850;
+
+    letter-spacing: -0.4px;
+
+    line-height: 1.2;
+}
+
+
+.report-card small {
+    display: block;
+
+    margin-top: 9px;
+
+    color: #93a098;
+
+    font-size: 10px;
+
+    line-height: 1.4;
+}
+
+
+
+
+.online-credit-card::before {
+    background: linear-gradient(90deg, #2878c8, #72aee6, transparent);
+}
+
+.online-credit-card b {
+    color: #1f67ad;
+}
+
+.online-credit-line {
+    background: #f4f9ff;
+    border-color: #d7e8f8;
+}
+
+.online-credit-line span,
+.online-credit-line b {
+    color: #2469a8;
+}
+
+
+/* =========================================================
+   SUPPLIED / RETURN KPI COLORS
+   ========================================================= */
+
+.supplied-card::before {
+    background: linear-gradient(90deg, #d9822b, #f0b66d, transparent);
+}
+
+.supplied-card b {
+    color: #d9822b;
+}
+
+.supplied-card:hover {
+    border-color: #efd0a8;
+}
+
+.returned-card::before {
+    background: linear-gradient(90deg, #dc4c4c, #ef8b8b, transparent);
+}
+
+.returned-card b {
+    color: #dc4c4c;
+}
+
+.returned-card:hover {
+    border-color: #efbcbc;
+}
+
+
+/* =========================================================
+   NET PROFIT SPOTLIGHT
+   ========================================================= */
+
+.net-profit-section {
+    position: relative;
+
+    overflow: hidden;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-bottom: 22px;
+
+    padding: 24px 28px;
+
+    border-radius: 19px;
+
+    border: 1px solid #a9d7b9;
+
+    background:
+        linear-gradient(
+            135deg,
+            #dff5e7 0%,
+            #f2fbf5 55%,
+            #ffffff 100%
+        );
+
+    box-shadow:
+        0 10px 30px rgba(25, 135, 84, 0.12);
+
+    animation: profitIn .65s .2s ease both;
+}
+
+
+.net-profit-section::before {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    right: -55px;
+    top: -75px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(25, 135, 84, 0.08);
+
+    animation:
+        floatingCircle 7s ease-in-out infinite;
+}
+
+
+.net-profit-section::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 5px;
+    height: 100%;
+
+    background: #168a4b;
+
+    border-radius: 10px;
+}
+
+
+.profit-info {
+    position: relative;
+
+    z-index: 2;
+}
+
+
+.profit-label {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: #147342;
+
+    font-size: 11px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.2px;
+
+    text-transform: uppercase;
+}
+
+
+.profit-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #168a4b;
+
+    box-shadow:
+        0 0 0 5px rgba(22, 138, 75, .10);
+}
+
+
+.profit-info h3 {
+    margin: 7px 0 0;
+
+    color: #103a26;
+
+    font-size: 23px;
+
+    font-weight: 850;
+}
+
+
+.profit-info p {
+    margin: 5px 0 0;
+
+    color: #63776b;
+
+    font-size: 12px;
+}
+
+
+.profit-value {
+    position: relative;
+
+    z-index: 2;
+
+    text-align: right;
+}
+
+
+.profit-value span {
+    display: block;
+
+    color: #658072;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .7px;
+}
+
+
+.profit-value strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #0e6b3a;
+
+    font-size: 31px;
+
+    font-weight: 900;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   LOWER DASHBOARD
+   ========================================================= */
+
+.report-two {
+    display: grid;
+
+    grid-template-columns:
+        minmax(330px, .85fr)
+        minmax(0, 1.5fr);
+
+    gap: 22px;
+}
+
+
+/* =========================================================
+   DASHBOARD PANEL
+   ========================================================= */
+
+.report-panel {
+    background: #ffffff;
+
+    border: 1px solid #dcefe3;
+
+    border-radius: 19px;
+
+    padding: 26px;
+
+    box-shadow:
+        0 8px 25px rgba(20, 100, 55, 0.055);
+
+    animation: panelIn .6s ease both;
+}
+
+
+.panel-heading {
+    margin-bottom: 23px;
+}
+
+
+.panel-heading .section-kicker {
+    margin-bottom: 4px;
+}
+
+
+.panel-heading h2 {
+    margin: 0;
+
+    color: #123c28;
+
+    font-size: 21px;
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   SETTLEMENT VISUAL
+   ========================================================= */
+
+.settlement-visual {
+    position: relative;
+
+    margin-bottom: 22px;
+
+    padding: 17px;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f3faf5,
+            #ffffff
+        );
+
+    border: 1px solid #e0eee5;
+}
+
+
+.share-bar {
+    width: 100%;
+
+    height: 13px;
+
+    overflow: hidden;
+
+    display: flex;
+
+    border-radius: 999px;
+
+    background: #e7eee9;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0,0,0,.06);
+}
+
+
+.share-business {
+    width: 60%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #158346,
+            #46ad70
+        );
+
+    animation:
+        barGrow 1s ease both;
+}
+
+
+.share-distributor {
+    width: 40%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #91d2a8,
+            #b4e2c3
+        );
+
+    animation:
+        barGrow 1s .2s ease both;
+}
+
+
+.share-labels {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-top: 10px;
+}
+
+
+.share-labels span {
+    color: #557063;
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+
+.share-labels strong {
+    color: #167342;
+}
+
+
+/* =========================================================
+   SETTLEMENT ROWS
+   ========================================================= */
+
+.report-lines {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+
+.report-line {
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 15px;
+
+    border-radius: 12px;
+
+    border: 1px solid #e5efe8;
+
+    background: #fbfefc;
+
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+
+.report-line:hover {
+    transform: translateX(4px);
+
+    background: #f4faf6;
+
+    border-color: #cce5d5;
+}
+
+
+.report-line span {
+    color: #466054;
+
+    font-size: 13px;
+
+    font-weight: 650;
+}
+
+
+.report-line b {
+    color: #173d29;
+
+    font-size: 15px;
+
+    white-space: nowrap;
+}
+
+
+.percentage {
+    display: inline-flex;
+
+    margin-left: 5px;
+
+    padding: 3px 7px;
+
+    border-radius: 999px;
+
+    background: #e8f6ed;
+
+    color: #187743;
+
+    font-size: 9px;
+
+    font-weight: 850;
+}
+
+
+.report-line.highlight {
+    margin-top: 3px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #eaf8ef,
+            #ffffff
+        );
+
+    border-color: #c0dfca;
+}
+
+
+.report-line.highlight span {
+    color: #147342;
+
+    font-weight: 800;
+}
+
+
+.report-line.highlight b {
+    color: #0e6b3a;
+
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   PRODUCT MOVEMENT
+   ========================================================= */
+
+.product-table {
+    width: 100%;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+    overflow: hidden;
+
+    border: 1px solid #e0ede4;
+
+    border-radius: 13px;
+}
+
+
+.product-table th {
+    padding: 13px 14px;
+
+    background: #eff9f2;
+
+    border-bottom: 1px solid #d9ebdf;
+
+    color: #25553a;
+
+    font-size: 10px;
+
+    font-weight: 850;
+
+    text-align: left;
+
+    text-transform: uppercase;
+
+    letter-spacing: .6px;
+}
+
+
+.product-table td {
+    padding: 14px;
+
+    border-bottom: 1px solid #edf3ef;
+
+    color: #496052;
+
+    font-size: 13px;
+}
+
+
+.product-table tbody tr {
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+
+.product-table tbody tr:hover {
+    background: #f7fbf8;
+}
+
+
+.product-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+.product-name {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+}
+
+
+.product-rank {
+    width: 25px;
+    height: 25px;
+
+    flex: 0 0 25px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: #eaf7ee;
+
+    color: #167342;
+
+    font-size: 10px;
+
+    font-weight: 850;
+}
+
+
+.product-table strong {
+    color: #234936;
+
+    font-weight: 750;
+}
+
+
+.quantity-value {
+    color: #4e6759;
+
+    font-weight: 650;
+}
+
+
+.amount-value {
+    color: #167342;
+
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+.empty {
+    padding: 35px 20px !important;
+
+    text-align: center;
+
+    color: #829188 !important;
+
+    background: #fbfefc;
+}
+
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes heroIn {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0);
+    }
+}
+
+
+@keyframes cardIn {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0);
+    }
+}
+
+
+@keyframes panelIn {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0);
+    }
+}
+
+
+@keyframes profitIn {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(18px)
+            scale(.98);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+
+@keyframes barGrow {
+
+    from {
+        transform:
+            scaleX(0);
+
+        transform-origin: left;
+    }
+
+    to {
+        transform:
+            scaleX(1);
+
+        transform-origin: left;
+    }
+}
+
+
+@keyframes floatingCircle {
+
+    0%,
+    100% {
+        transform:
+            translate(0, 0);
+    }
+
+    50% {
+        transform:
+            translate(-12px, 12px);
+    }
+}
+
+
+/* =========================================================
+   LAPTOP
+   ========================================================= */
+
+@media (max-width: 1200px) {
+
+    .report-cards {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .report-two {
+        grid-template-columns:
+            1fr 1.3fr;
+    }
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+    .report-hero {
+        padding: 27px;
+    }
+
+    .report-cards {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .report-two {
+        grid-template-columns: 1fr;
+    }
+
+    .net-profit-section {
+        padding: 22px;
+    }
+
+    .profit-value strong {
+        font-size: 27px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .report-hero {
+        min-height: auto;
+
+        padding: 22px;
+
+        border-radius: 16px;
+
+        margin-bottom: 15px;
+    }
+
+
+    .report-hero h2 {
+        font-size: 22px;
+    }
+
+
+    .report-hero p {
+        font-size: 12px;
+    }
+
+
+    /* KPI cards */
+
+    .report-cards {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 9px;
+
+        margin-bottom: 15px;
+    }
+
+
+    .report-card {
+        min-height: 115px;
+
+        padding: 15px;
+
+        border-radius: 13px;
+    }
+
+
+    .report-card b {
+        font-size: 17px;
+    }
+
+
+    .report-card span {
+        font-size: 9px;
+    }
+
+
+    .report-card small {
+        font-size: 9px;
+    }
+
+
+    /* NET PROFIT */
+
+    .net-profit-section {
+        display: block;
+
+        padding: 20px 18px;
+
+        margin-bottom: 15px;
+
+        border-radius: 15px;
+    }
+
+
+    .profit-info h3 {
+        font-size: 20px;
+    }
+
+
+    .profit-info p {
+        font-size: 11px;
+    }
+
+
+    .profit-value {
+        margin-top: 15px;
+
+        text-align: left;
+    }
+
+
+    .profit-value strong {
+        font-size: 25px;
+    }
+
+
+    /* Panels */
+
+    .report-panel {
+        padding: 17px;
+
+        border-radius: 15px;
+    }
+
+
+    .panel-heading h2 {
+        font-size: 19px;
+    }
+
+
+    /* Settlement */
+
+    .settlement-visual {
+        padding: 13px;
+    }
+
+
+    .share-bar {
+        height: 11px;
+    }
+
+
+    .report-line {
+        padding: 13px 11px;
+    }
+
+
+    .report-line span {
+        font-size: 11px;
+    }
+
+
+    .report-line b {
+        font-size: 13px;
+    }
+
+
+    /* Product table -> cards */
+
+    .product-table,
+    .product-table tbody {
+        display: block;
+
+        width: 100%;
+
+        border: none;
+    }
+
+
+    .product-table thead {
+        display: none;
+    }
+
+
+    .product-table tbody tr {
+
+        display: grid;
+
+        grid-template-columns:
+            1.5fr .6fr .9fr;
+
+        align-items: center;
+
+        margin-bottom: 8px;
+
+        padding: 10px;
+
+        border: 1px solid #e1eee5;
+
+        border-radius: 11px;
+
+        background: #ffffff;
+    }
+
+
+    .product-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+
+    .product-table td {
+        padding: 4px 5px;
+
+        border: none;
+
+        font-size: 11px;
+    }
+
+
+    .product-name {
+        gap: 6px;
+    }
+
+
+    .product-rank {
+        width: 22px;
+        height: 22px;
+
+        flex-basis: 22px;
+
+        font-size: 9px;
+    }
+
+
+    .product-table td:nth-child(2) {
+        text-align: center;
+    }
+
+
+    .product-table td:nth-child(3) {
+        text-align: right;
+    }
+
+
+    .product-table .empty {
+        display: block;
+
+        grid-column: 1 / -1;
+
+        padding: 20px !important;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .report-cards {
+        grid-template-columns: 1fr;
+    }
+
+
+    .report-card {
+        min-height: 105px;
+    }
+
+
+    .net-profit-section {
+        padding: 18px 15px;
+    }
+
+
+    .profit-value strong {
+        font-size: 23px;
+    }
+
+
+    .product-table tbody tr {
+        grid-template-columns:
+            1.25fr .6fr .85fr;
+    }
+}
+
+</style>
+
+
+<div class="reports-page">
+
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="report-hero">
+
+        <div class="report-hero-content">
+
+            <span class="section-kicker">
+                BUSINESS REPORTING
+            </span>
+
+            <h2>
+                Sales & Settlement Overview
+            </h2>
+
+            <p>
+                A clear summary of order volume, product value and
+                the 40% / 60% settlement split.
+            </p>
+
+        </div>
+
+        <a class="report-pdf-btn" href="/reports/pdf" target="_blank">
+            <span>▣</span> Export Full Report PDF
+        </a>
+
+    </section>
+
+
+    <!-- =====================================================
+         KPI CARDS
+         ===================================================== -->
+
+    <div class="report-cards">
+
+
+        <!-- ORDERS -->
+
+        <div class="report-card">
+
+            <span>
+                Orders Recorded
+            </span>
+
+            <b>
+                {{ data.orders }}
+            </b>
+
+            <small>
+                Total distributor orders
+            </small>
+
+        </div>
+
+
+        <!-- SUPPLIED -->
+
+        <div class="report-card supplied-card">
+
+            <span>
+                Products Supplied
+            </span>
+
+            <b>
+                ₹{{ "%.2f"|format(data.out) }}
+            </b>
+
+            <small>
+                Value before returns
+            </small>
+
+        </div>
+
+
+        <!-- RETURNS -->
+
+        <div class="report-card returned-card">
+
+            <span>
+                Products Returned
+            </span>
+
+            <b>
+                ₹{{ "%.2f"|format(data.ret) }}
+            </b>
+
+            <small>
+                Value deducted
+            </small>
+
+        </div>
+
+
+        <!-- NET SELLING -->
+
+        <div class="report-card">
+
+            <span>
+                Net Selling
+            </span>
+
+            <b>
+                ₹{{ "%.2f"|format(data.net) }}
+            </b>
+
+            <small>
+                Supplied value less returns
+            </small>
+
+        </div>
+
+
+        <!-- ONLINE CREDIT -->
+
+        <div class="report-card online-credit-card">
+
+            <span>
+                Online Credit Received
+            </span>
+
+            <b>
+                ₹{{ "%.2f"|format(data.online_received) }}
+            </b>
+
+            <small>
+                Total online amount received from distributors
+            </small>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         NET PROFIT SPOTLIGHT
+         ===================================================== -->
+
+    <section class="net-profit-section">
+
+        <div class="profit-info">
+
+            <div class="profit-label">
+
+                <span class="profit-dot"></span>
+
+                Business Profit
+
+            </div>
+
+
+            <h3>
+                Net Profit
+            </h3>
+
+
+            <p>
+                Business share after distributor's 40%
+            </p>
+
+        </div>
+
+
+        <div class="profit-value">
+
+            <span>
+                Total Net Profit
+            </span>
+
+            <strong>
+                ₹{{ "%.2f"|format(data.net_profit) }}
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         LOWER DASHBOARD
+         ===================================================== -->
+
+    <div class="report-two">
+
+
+        <!-- =================================================
+             SETTLEMENT
+             ================================================= -->
+
+        <section class="report-panel">
+
+
+            <div class="panel-heading">
+
+                <span class="section-kicker">
+                    SETTLEMENT BREAKDOWN
+                </span>
+
+                <h2>
+                    Share Allocation
+                </h2>
+
+            </div>
+
+
+            <!-- VISUAL 40 / 60 BAR -->
+
+            <div class="settlement-visual">
+
+                <div class="share-bar">
+
+                    <div class="share-business"></div>
+
+                    <div class="share-distributor"></div>
+
+                </div>
+
+
+                <div class="share-labels">
+
+                    <span>
+                        Business
+                        <strong>60%</strong>
+                    </span>
+
+                    <span>
+                        Distributor
+                        <strong>40%</strong>
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- VALUES -->
+
+            <div class="report-lines">
+
+
+                <!-- DISTRIBUTOR -->
+
+                <div class="report-line">
+
+                    <span>
+
+                        Distributor Share
+
+                        <small class="percentage">
+                            40%
+                        </small>
+
+                    </span>
+
+                    <b>
+                        ₹{{ "%.2f"|format(data.dist) }}
+                    </b>
+
+                </div>
+
+
+                <!-- BUSINESS -->
+
+                <div class="report-line">
+
+                    <span>
+
+                        Business Share
+
+                        <small class="percentage">
+                            60%
+                        </small>
+
+                    </span>
+
+                    <b>
+                        ₹{{ "%.2f"|format(data.ours) }}
+                    </b>
+
+                </div>
+
+
+                <!-- ONLINE CREDIT -->
+
+                <div class="report-line online-credit-line">
+
+                    <span>
+                        Online Credit Received
+                    </span>
+
+                    <b>
+                        ₹{{ "%.2f"|format(data.online_received) }}
+                    </b>
+
+                </div>
+
+
+                <!-- NET SELLING -->
+
+                <div class="report-line highlight">
+
+                    <span>
+                        Net Selling
+                    </span>
+
+                    <b>
+                        ₹{{ "%.2f"|format(data.net) }}
+                    </b>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PRODUCT MOVEMENT
+             ================================================= -->
+
+        <section class="report-panel">
+
+
+            <div class="panel-heading">
+
+                <span class="section-kicker">
+                    PRODUCT MOVEMENT
+                </span>
+
+                <h2>
+                    Most Supplied Products
+                </h2>
+
+            </div>
+
+
+            <table class="product-table">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Product
+                        </th>
+
+                        <th>
+                            Quantity
+                        </th>
+
+                        <th>
+                            Value
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                    {% for p in top %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="product-name">
+
+                                <span class="product-rank">
+                                    {{ loop.index }}
+                                </span>
+
+                                <strong>
+                                    {{ p.name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="quantity-value">
+                                {{ p.qty }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="amount-value">
+                                ₹{{ "%.2f"|format(p.amount) }}
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="3"
+                            class="empty"
+                        >
+                            No product movement yet.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+
+        </section>
+
+
+    </div>
+
+
+</div>
+
+{% endblock %}

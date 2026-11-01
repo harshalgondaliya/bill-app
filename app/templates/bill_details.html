@@ -1,0 +1,1653 @@
+{% extends "base.html" %}
+{% block title %}Order Bill{% endblock %}
+
+{% block content %}
+
+<style>
+  /* =========================================================
+     BASE STYLES & LAYOUT VARIABLES
+     ========================================================= */
+  .bill-page {
+    max-width: 900px;
+    margin: 0 auto 20px;
+    padding: 5px;
+    color: #14252b;
+    font-family: Arial, "Segoe UI", sans-serif;
+    box-sizing: border-box;
+  }
+
+  .invoice-card {
+    background: #ffffff;
+    border: 1px solid #dbe5e8;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(20, 48, 57, 0.08);
+    overflow: hidden;
+  }
+
+  .invoice-inner {
+    padding: 20px;
+    box-sizing: border-box;
+    background: #ffffff;
+  }
+
+  /* --- HEADER SECTION --- */
+  .invoice-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #123b70;
+    box-sizing: border-box;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .bill-logo {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .business-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-name {
+    margin: 0;
+    color: #103b70;
+    font-family: Arial, "Segoe UI", sans-serif;
+    font-size: 26px;
+    font-weight: 850;
+    line-height: 1.1;
+  }
+
+  .header-center {
+    position: static;
+    width: auto;
+    text-align: center;
+  }
+
+  .auspicious-title {
+    color: #111827;
+    font-family: "Nirmala UI", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .document-number {
+    margin: 0;
+    color: #111827;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .document-number strong {
+    color: #14252b;
+    font-weight: 850;
+  }
+
+  /* --- GANESH DIVIDER --- */
+  .ganesh-divider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #dfe9eb;
+  }
+
+  .ganesh-divider img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    justify-self: center;
+  }
+
+  .mantra-col {
+    font-family: "Nirmala UI", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #111827;
+    font-weight: 600;
+  }
+
+  .mantra-col.right {
+    text-align: right;
+  }
+
+  /* --- ORDER INFO CARDS --- */
+  .compact-order-info {
+    display: grid;
+    grid-template-columns: 1.1fr 1.25fr 0.75fr;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  .info-card {
+    border: 1px solid #c7ddf4;
+    background: #f7fbff;
+    border-radius: 10px;
+    min-height: 0;
+    padding: 6px 9px;
+    box-sizing: border-box;
+  }
+
+  .info-label {
+    display: block;
+    color: #123b70;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+
+  .info-value {
+    display: block;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 850;
+    line-height: 1.2;
+  }
+
+  .section-green-line {
+    width: 100%;
+    height: 2px;
+    background: #123b70;
+    margin: 10px 0;
+  }
+
+  /* --- PRODUCT TABLES --- */
+  .bill-section {
+    margin-top: 8px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    margin: 0;
+    color: #075e50;
+    font-size: 18px;
+    font-weight: 850;
+  }
+
+  .return-table-title {
+    color: #a50928 !important;
+  }
+
+  .section-caption {
+    color: #1f2937;
+    font-size: 12px;
+  }
+
+  .bill-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #cbd5df;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 16px;
+  }
+
+  .bill-table col.rate-col { width: 18%; }
+  .bill-table col.entry-col { width: 56%; }
+  .bill-table col.amount-col { width: 26%; }
+
+  .bill-table th {
+    background: #075548;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    padding: 7px 10px;
+    border-bottom: 0;
+    font-family: "Nirmala UI", Arial, sans-serif;
+  }
+
+  .bill-table th.left-head { text-align: left; }
+  .bill-table th.right-head { text-align: right; }
+
+  .return-table th {
+    background: #a50928 !important;
+  }
+
+  .bill-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #d5dce3;
+    color: #111827;
+    font-size: 16px;
+    box-sizing: border-box;
+    vertical-align: middle;
+  }
+
+  .bill-table tr:last-child td { border-bottom: 0; }
+
+  .bill-table .center-col { text-align: center; }
+  .bill-table .right-col { text-align: right; }
+
+  .rate-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    color: #000000;
+    font-weight: 850;
+    font-size: 14px;
+    line-height: 1;
+    box-sizing: border-box;
+  }
+
+  /* BOLD QUANTITY VALUE */
+  .entry-list {
+    color: #111827;
+    font-size: 16px;
+    font-weight: 850;
+    word-break: break-word;
+  }
+
+  .bill-table .amount-cell {
+    font-size: 17px;
+    font-weight: 850;
+    color: #111827;
+    white-space: nowrap;
+  }
+
+  .bill-table .table-total td {
+    font-size: 17px;
+    font-weight: 900;
+    padding: 9px 10px;
+  }
+
+  .bill-table .supply-total-row td {
+    background: #e4fbef;
+    color: #087647;
+    border-top: 2px solid #4bd69a;
+  }
+
+  .bill-table .supply-total-row .table-total-amount {
+    color: #087647;
+    font-size: 20px;
+    font-weight: 950;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .bill-table .return-total-row td {
+    background: #fff0f1;
+    color: #c0182d;
+    border-top: 2px solid #ff6b79;
+  }
+
+  .bill-table .return-total-row .table-total-amount {
+    color: #c0182d;
+    font-size: 20px;
+    font-weight: 950;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* --- SETTLEMENT & ACCOUNT SUMMARY --- */
+  .settlement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px solid #123b70;
+  }
+
+  .settlement-notes {
+    padding: 10px 12px;
+    border: 1px solid #91caff;
+    border-radius: 10px;
+    color: #102b4f;
+    font-size: 13.5px;
+    line-height: 1.45;
+    box-sizing: border-box;
+  }
+
+  .notes-title,
+  .account-summary-title {
+    color: #123b70;
+    font-size: 17px;
+    font-weight: 850;
+    margin: 0 0 6px;
+  }
+
+  .settlement-notes p {
+    margin: 4px 0;
+  }
+
+  .calculation-box {
+    padding: 10px 12px;
+    border: 1px solid #91caff;
+    border-radius: 10px;
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+
+  .account-summary-title {
+    padding-bottom: 6px;
+    border-bottom: 1px solid #91caff;
+  }
+
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 5px 2px;
+    border-bottom: 1px solid #e1eaec;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+
+  .calc-row span {
+    color: #111827;
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  .calc-row b {
+    color: #111827;
+    font-size: 17px;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .calc-row.return-value-row b { color: #c0182d; }
+
+  .calc-row.calc-net {
+    background: #edf6ff;
+    border-top: 1px solid #b6d7ff;
+    border-bottom: 1px solid #b6d7ff;
+    padding: 6px 8px;
+  }
+
+  .calc-row.calc-net span {
+    color: #123b70;
+    font-weight: 850;
+    font-size: 15px;
+  }
+
+  .calc-row.calc-net b {
+    color: #1245a8;
+    font-size: 19px;
+  }
+
+  .calculation-box .share-row,
+  .calculation-box .share-row.company-share {
+    margin: 5px -2px;
+    padding: 6px 8px;
+    background: #f0fff7;
+    border: 1px solid #a7e6c4;
+    border-left: 4px solid #07945d;
+    border-radius: 6px;
+  }
+
+  .calculation-box .share-row span,
+  .calculation-box .share-row span strong,
+  .calculation-box .share-row span b,
+  .calculation-box .share-row>b {
+    color: #000000;
+    font-size: 15px;
+    font-weight: 950;
+  }
+
+  .calculation-box .share-row.company-share {
+    background: #fff5dd;
+    border-color: #f6bd4b;
+    border-left-color: #e6a127;
+  }
+
+  .calculation-box .online-row {
+    margin: 5px -2px;
+    padding: 6px 8px;
+    background: #fff5dd;
+    border: 1px solid #f6bd4b;
+    border-left: 4px solid #e6a127;
+    border-radius: 6px;
+  }
+
+  .calculation-box .online-row span,
+  .calculation-box .online-row b {
+    color: #000000;
+    font-size: 15px;
+    font-weight: 950;
+  }
+
+  .calculation-box .grand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 8px -12px -12px;
+    padding: 8px 12px;
+    min-height: 44px;
+    background: linear-gradient(135deg, #08775b, #005b43);
+    border-radius: 0 0 9px 9px;
+    color: #ffffff;
+    box-sizing: border-box;
+  }
+
+  .calculation-box .grand-row span {
+    font-size: 16px;
+    font-weight: 850;
+    color: #ffffff;
+  }
+
+  .calculation-box .grand-row b {
+    font-size: 21px;
+    font-weight: 950;
+    white-space: nowrap;
+    color: #ffffff;
+  }
+
+  /* --- FOOTER --- */
+  .invoice-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed #cddcdf;
+    color: #111827;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .invoice-footer strong {
+    display: block;
+    color: #111827;
+    font-size: 14px;
+  }
+
+  .footer-meta { text-align: right; }
+
+  .generated-timestamp {
+    display: block;
+    margin-top: 2px;
+    color: #71858b;
+    font-size: 11px;
+  }
+
+  /* --- ACTION BUTTONS --- */
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 110px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-weight: 850;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    box-sizing: border-box;
+  }
+
+  .actions .action-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .actions .action-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .actions .btn:nth-child(1) { background: #172554; color: #fff; }
+  .actions .btn:nth-child(2) { background: #f59e0b; color: #fff; }
+  .actions .btn:nth-child(3) { background: #0f766e; color: #fff; }
+  .actions .btn.whatsapp { background: #050505; color: #25d366; }
+  .actions .btn.whatsapp i { font-size: 18px; color: #25d366; }
+  .actions .btn:nth-child(5) { background: #ef4444; color: #fff; }
+
+  /* Modals */
+  .edit-modal,
+  .delete-modal {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 2147483647;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(20, 27, 29, 0.58);
+    backdrop-filter: blur(5px);
+  }
+
+  .edit-modal.show,
+  .delete-modal.show { display: flex; }
+
+  .edit-modal-backdrop,
+  .delete-modal-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+
+  .edit-modal-card,
+  .delete-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 20px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+
+  .edit-modal-close,
+  .delete-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .edit-modal-icon,
+  .delete-modal-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .edit-modal-icon { background: #e0f2fe; color: #0284c7; }
+  .delete-modal-icon { background: #fee2e2; color: #dc2626; }
+
+  .edit-modal-details,
+  .delete-modal-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    margin: 10px 0 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+
+  .edit-modal-details>div,
+  .delete-modal-details>div {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  .edit-modal-actions,
+  .delete-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .edit-modal-actions .btn,
+  .delete-modal-actions .btn {
+    width: 100%;
+    min-height: 40px;
+    border-radius: 8px;
+    font-weight: 800;
+  }
+
+  .edit-modal-actions .btn.edit-confirm { background: #0284c7; color: #fff; }
+  .delete-modal-actions .btn.danger { background: #dc2626; color: #fff; }
+  .edit-modal-actions .btn.light,
+  .delete-modal-actions .btn.light { background: #f1f5f9; color: #334155; }
+
+  body.modal-open { overflow: hidden; }
+
+  /* =========================================================
+     EXACT PRINT & PDF RULES (PERFECT SINGLE A4 PAGE FIT)
+     ========================================================= */
+  @page {
+    size: A4 portrait;
+    margin: 6mm 8mm 6mm 8mm !important;
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      font-family: Arial, "Segoe UI", sans-serif !important;
+      overflow: visible !important;
+    }
+
+    aside, .topbar, .no-print, .flash, .actions, .edit-modal, .delete-modal {
+      display: none !important;
+    }
+
+    /* The application shell fades in on screen. Never carry that compositing
+       layer into the PDF, where it can make the bill look washed out. */
+    .shell,
+    main,
+    .bill-page,
+    .invoice-card,
+    .invoice-inner {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      transform: none !important;
+    }
+
+    .bill-page {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      page-break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-after: avoid !important;
+    }
+
+    /* The site-wide print sheet uses a full-A4 minimum card height. With
+       this template's page margins that creates a second, blank page. */
+    .shell,
+    main,
+    .invoice-card {
+      min-height: 0 !important;
+      height: auto !important;
+    }
+
+    .invoice-card {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    .invoice-inner {
+      padding: 0 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Print Header */
+    .invoice-header {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+      align-items: center !important;
+      column-gap: 10px !important;
+      width: 100% !important;
+      padding-bottom: 6px !important;
+      border-bottom: 2px solid #123b70 !important;
+    }
+
+    .header-left {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+
+    .bill-logo {
+      width: 50px !important;
+      height: 50px !important;
+    }
+
+    .brand-name {
+      font-size: 23px !important;
+      color: #103b70 !important;
+      font-weight: 850 !important;
+      margin: 0 !important;
+    }
+
+    .header-center {
+      position: static !important;
+      width: auto !important;
+      text-align: center !important;
+    }
+
+    .auspicious-title {
+      font-size: 14px !important;
+      color: #111827 !important;
+      font-weight: 700 !important;
+      font-family: "Nirmala UI", Arial, sans-serif !important;
+    }
+
+    .header-right {
+      width: auto !important;
+      min-width: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      text-align: right !important;
+    }
+
+    .document-number {
+      font-size: 14px !important;
+      color: #111827 !important;
+      margin: 0 !important;
+    }
+
+    /* Print Ganesh Divider */
+    .ganesh-divider {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr) !important;
+      gap: 6px !important;
+      padding: 6px 0 !important;
+      border-bottom: 1px solid #dfe9eb !important;
+      color: #fd0000;
+    }
+
+    .ganesh-divider img {
+      width: 40px !important;
+      height: 40px !important;
+    }
+
+    .mantra-col {
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+      color: #000000 !important;
+      font-weight: 600 !important;
+      font-family: "Nirmala UI", Arial, sans-serif !important;
+    }
+
+    /* Print Order Info Cards */
+    .compact-order-info {
+      display: grid !important;
+      grid-template-columns: 1.1fr 1.25fr 0.75fr !important;
+      gap: 6px !important;
+      margin: 6px 0 !important;
+    }
+
+    .compact-order-info .info-card {
+      min-height: 0 !important;
+      padding: 5px 8px !important;
+      border-radius: 6px !important;
+      border: 1px solid #c7ddf4 !important;
+      background: #f7fbff !important;
+    }
+
+    .compact-order-info .info-label {
+      font-size: 10px !important;
+      color: #123b70 !important;
+      font-weight: 800 !important;
+      margin-bottom: 1px !important;
+    }
+
+    .compact-order-info .info-value {
+      font-size: 13px !important;
+      color: #111827 !important;
+      font-weight: 850 !important;
+      line-height: 1.15 !important;
+    }
+
+    .section-green-line {
+      height: 2px !important;
+      margin: 8px 0 !important;
+      background: #123b70 !important;
+    }
+
+    /* Print Tables */
+    .bill-section {
+      margin-top: 8px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    .section-head {
+      margin-bottom: 4px !important;
+    }
+
+    .section-title {
+      font-size: 16px !important;
+      color: #075e50 !important;
+      font-weight: 850 !important;
+    }
+
+    /* FORCED RED COLOR FOR RETURNED TITLE IN PRINT */
+    .return-table-title {
+      color: #a50928 !important;
+    }
+
+    .section-caption {
+      font-size: 11px !important;
+      color: #1f2937 !important;
+    }
+
+    .bill-table {
+      font-size: 14px !important;
+      border-radius: 6px !important;
+      border: 1px solid #cbd5df !important;
+      width: 100% !important;
+    }
+
+    .bill-table col.rate-col { width: 18% !important; }
+    .bill-table col.entry-col { width: 56% !important; }
+    .bill-table col.amount-col { width: 26% !important; }
+
+    .bill-table th {
+      padding: 6px 8px !important;
+      font-size: 13px !important;
+      color: #ffffff !important;
+      background: #075548 !important;
+      border-bottom: 0 !important;
+      font-family: "Nirmala UI", Arial, sans-serif !important;
+      font-weight: 800 !important;
+    }
+
+    .return-table th {
+      background: #a50928 !important;
+    }
+
+    .bill-table td {
+      padding: 6px 8px !important;
+      font-size: 14px !important;
+      color: #111827 !important;
+      border-bottom: 1px solid #d5dce3 !important;
+    }
+
+    .bill-table .center-col { text-align: center !important; }
+    .bill-table .right-col { text-align: right !important; }
+
+    /* BOLD QUANTITY VALUE IN PRINT */
+    .bill-table .quantity-cell,
+    .bill-table .entry-list {
+      font-size: 14px !important;
+      color: #111827 !important;
+      font-weight: 800 !important;
+    }
+
+    .rate-circle {
+      width: 28px !important;
+      height: 28px !important;
+      border: 1.5px solid #000000 !important;
+      border-radius: 50% !important;
+      font-size: 12px !important;
+      color: #000000 !important;
+      font-weight: 850 !important;
+    }
+
+    .bill-table .amount-cell {
+      font-size: 15px !important;
+      font-weight: 850 !important;
+      color: #111827 !important;
+      white-space: nowrap !important;
+    }
+
+    .bill-table .table-total td {
+      padding: 7px 10px !important;
+      font-size: 15px !important;
+      font-weight: 900 !important;
+    }
+
+    .bill-table .supply-total-row td {
+      background: #e4fbef !important;
+      color: #087647 !important;
+      border-top: 2px solid #4bd69a !important;
+    }
+
+    .bill-table .supply-total-row .table-total-amount {
+      font-size: 18px !important;
+      color: #087647 !important;
+      font-weight: 950 !important;
+    }
+
+    .bill-table .return-total-row td {
+      background: #fff0f1 !important;
+      color: #c0182d !important;
+      border-top: 2px solid #ff6b79 !important;
+    }
+
+    .bill-table .return-total-row .table-total-amount {
+      font-size: 18px !important;
+      color: #c0182d !important;
+      font-weight: 950 !important;
+    }
+
+    /* Print Settlement Section */
+    .settlement {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 12px !important;
+      margin-top: 10px !important;
+      padding-top: 10px !important;
+      border-top: 2px solid #123b70 !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    .settlement-notes {
+      padding: 10px !important;
+      font-size: 12px !important;
+      line-height: 1.4 !important;
+      border-radius: 8px !important;
+      border: 1px solid #91caff !important;
+      color: #102b4f !important;
+    }
+
+    .notes-title,
+    .account-summary-title {
+      font-size: 15px !important;
+      color: #123b70 !important;
+      font-weight: 850 !important;
+      margin-bottom: 4px !important;
+    }
+
+    .settlement-notes p {
+      margin: 4px 0 !important;
+    }
+
+    .calculation-box {
+      padding: 10px !important;
+      border-radius: 8px !important;
+      border: 1px solid #91caff !important;
+      background: #ffffff !important;
+    }
+
+    .account-summary-title {
+      padding-bottom: 5px !important;
+    }
+
+    .calc-row {
+      min-height: 27px !important;
+      padding: 4px 2px !important;
+      gap: 6px !important;
+      font-size: 13px !important;
+      border-bottom: 1px solid #e1eaec !important;
+    }
+
+    .calc-row span {
+      font-size: 13px !important;
+      color: #111827 !important;
+      font-family: "Nirmala UI", Arial, sans-serif !important;
+      font-weight: 800 !important;
+    }
+
+    .calc-row b {
+      font-size: 15px !important;
+      font-weight: 950 !important;
+      color: #111827 !important;
+    }
+
+    .calc-row.return-value-row b { color: #c0182d !important; }
+
+    .calc-row.calc-net {
+      background: #edf6ff !important;
+      padding: 5px 6px !important;
+      border-top: 1px solid #b6d7ff !important;
+      border-bottom: 1px solid #b6d7ff !important;
+    }
+
+    .calc-row.calc-net span {
+      color: #123b70 !important;
+      font-weight: 900 !important;
+    }
+
+    .calc-row.calc-net b {
+      color: #1245a8 !important;
+      font-size: 20px !important;
+    }
+
+    .calculation-box .share-row,
+    .calculation-box .share-row.company-share {
+      margin: 4px -2px !important;
+      padding: 5px 6px !important;
+      background: #f0fff7 !important;
+      border: 1px solid #a7e6c4 !important;
+      border-left: 3px solid #07945d !important;
+      border-radius: 6px !important;
+    }
+
+    .calculation-box .share-row span,
+    .calculation-box .share-row span strong,
+    .calculation-box .share-row span b,
+    .calculation-box .share-row>b {
+      color: #000000 !important;
+      font-size: 13px !important;
+      font-weight: 950 !important;
+    }
+
+    .calculation-box .share-row.company-share {
+      background: #fff5dd !important;
+      border-color: #f6bd4b !important;
+      border-left-color: #e6a127 !important;
+    }
+
+    .calculation-box .online-row {
+      margin: 4px -2px !important;
+      padding: 5px 6px !important;
+      background: #fff5dd !important;
+      border: 1px solid #f6bd4b !important;
+      border-left: 3px solid #e6a127 !important;
+      border-radius: 6px !important;
+    }
+
+    .calculation-box .online-row span,
+    .calculation-box .online-row b {
+      color: #000000 !important;
+      font-size: 13px !important;
+      font-weight: 950 !important;
+    }
+
+    .calculation-box .grand-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      margin: 6px -10px -10px !important;
+      padding: 7px 10px !important;
+      min-height: 40px !important;
+      background: #075e4d !important;
+      border-radius: 0 0 7px 7px !important;
+    }
+
+    .calculation-box .grand-row span {
+      font-size: 14px !important;
+      color: #ffffff !important;
+      font-weight: 850 !important;
+    }
+
+    .calculation-box .grand-row b {
+      font-size: 18px !important;
+      color: #ffffff !important;
+      font-weight: 950 !important;
+    }
+
+    /* Print Footer */
+    .invoice-footer {
+      display: flex !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      margin-top: 10px !important;
+      padding-top: 6px !important;
+      font-size: 11px !important;
+      line-height: 1.35 !important;
+      border-top: 1px dashed #cddcdf !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    .invoice-footer strong {
+      font-size: 13px !important;
+      color: #111827 !important;
+    }
+
+    .generated-timestamp {
+      margin-top: 1px !important;
+      font-size: 10px !important;
+      color: #71858b !important;
+    }
+
+    .bill-table thead {
+      display: table-header-group !important;
+    }
+
+    .bill-table tr {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+  }
+</style>
+
+<section class="bill-page">
+  <div class="invoice-card" id="printable-bill">
+    <div class="invoice-inner">
+      <header class="invoice-header">
+
+        <!-- LEFT: Logo + Business Details -->
+        <div class="header-left">
+          <img class="bill-logo" src="{{ url_for('static', filename='images/Business Icon.webp') }}"
+            alt="Bhumi Ice-Cream" />
+
+          <div class="business-info">
+            <h1 class="brand-name">
+              {{ settings.business_name if settings else 'Bhumi Ice-Cream' }}
+            </h1>
+          </div>
+        </div>
+
+        <!-- CENTER: Auspicious Inscription -->
+        <div class="header-center">
+          <div class="auspicious-title">॥ શ્રી ૧૧ ॥</div>
+        </div>
+
+        <!-- RIGHT: Bill Information -->
+        <div class="header-right">
+          <div class="document-number">
+            બિલ નં.: <strong>{{ bill.bill_number }}</strong>
+          </div>
+        </div>
+
+      </header>
+
+      <div class="ganesh-divider">
+        <div class="mantra-col">
+          <div>॥ ૐ ગણેશાય નમઃ ॥</div>
+          <div>॥ ૐ શ્રી લક્ષ્મીકાન્તાય નમઃ ॥</div>
+        </div>
+        <img src="{{ url_for('static', filename='images/Ganpatiji.webp') }}" alt="Ganpati" />
+        <div class="mantra-col right">
+          <div>॥ આઈ શ્રી ખોડિયાર માતાજી ॥</div>
+          <div>॥ ૐ શ્રી પાર્વતીપતયે નમઃ ॥</div>
+        </div>
+      </div>
+
+      <div class="info-grid compact-order-info">
+        <div class="info-card">
+          <span class="info-label">કંપની નામ</span>
+          <strong class="info-value">
+            {{ settings.business_name if settings else 'Bhumi Ice-Cream' }}
+          </strong>
+        </div>
+
+        <div class="info-card">
+          <span class="info-label">ડિસ્ટ્રિબ્યુટર</span>
+          <strong class="info-value">{{ bill.distributor_name }}</strong>
+        </div>
+
+        <div class="info-card">
+          <span class="info-label">તારીખ</span>
+          <strong class="info-value">{{ bill.bill_date|date_ind }}</strong>
+        </div>
+      </div>
+
+      <div class="section-green-line" aria-hidden="true"></div>
+
+      <!-- SUPPLY TABLE -->
+      <section class="bill-section">
+        <div class="section-head">
+          <h3 class="section-title">આપેલ આઈસ્ક્રીમ</h3>
+          <span class="section-caption">દર મુજબ જથ્થો</span>
+        </div>
+        <table class="bill-table supply-table">
+          <colgroup>
+            <col class="rate-col">
+            <col class="entry-col">
+            <col class="amount-col">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="gujarati-head">દર</th>
+              <th class="gujarati-head left-head">જથ્થો</th>
+              <th class="gujarati-head right-head">રકમ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in out_groups %}
+            <tr>
+              <td class="center-col">
+                <span class="rate-circle">₹{{ g.rate|int }}</span>
+              </td>
+              <td class="quantity-cell">
+                <span class="entry-list">
+                  {% for item in out_details if item.rate == g.rate %}
+                  {{ item.quantity|int }}{% if not loop.last %}, {% endif %}
+                  {% endfor %}
+                </span>
+              </td>
+              <td class="right-col amount-cell">₹{{ g.amount|int }}</td>
+            </tr>
+            {% endfor %}
+
+            {% if not out_groups %}
+            <tr>
+              <td colspan="3" class="empty center-col">કોઈ ઉત્પાદન આપવામાં આવ્યું નથી.</td>
+            </tr>
+            {% endif %}
+
+            {% if out_groups %}
+            <tr class="table-total supply-total-row">
+              <td colspan="2"><strong>કુલ આપેલ આઈસ્ક્રીમ</strong></td>
+              <td class="right-col table-total-amount"><strong>₹{{ calc.out|int }}</strong></td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+
+      <div class="section-green-line" aria-hidden="true"></div>
+
+      <!-- RETURN TABLE -->
+      <section class="bill-section">
+        <div class="section-head">
+          <h3 class="section-title return-table-title">પરત કરેલ આઈસ્ક્રીમ</h3>
+          <span class="section-caption">પરત કરેલ જથ્થો અને રકમ</span>
+        </div>
+        <table class="bill-table return-table">
+          <colgroup>
+            <col class="rate-col">
+            <col class="entry-col">
+            <col class="amount-col">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="gujarati-head">દર</th>
+              <th class="gujarati-head left-head">જથ્થો</th>
+              <th class="gujarati-head right-head">પરત રકમ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in ret_groups %}
+            <tr>
+              <td class="center-col">
+                <span class="rate-circle">₹{{ g.rate|int }}</span>
+              </td>
+              <td class="quantity-cell">
+                <span class="entry-list">
+                  {% for item in ret_details if item.rate == g.rate %}
+                  {{ item.quantity|int }}{% if not loop.last %}, {% endif %}
+                  {% endfor %}
+                </span>
+              </td>
+              <td class="right-col amount-cell">₹{{ g.amount|int }}</td>
+            </tr>
+            {% endfor %}
+
+            {% if not ret_groups %}
+            <tr>
+              <td colspan="3" class="empty center-col">કોઈ ઉત્પાદન પરત કરેલ નથી.</td>
+            </tr>
+            {% endif %}
+
+            {% if ret_groups %}
+            <tr class="table-total return-total-row">
+              <td colspan="2"><strong>કુલ પરત કરેલ આઈસ્ક્રીમ</strong></td>
+              <td class="right-col table-total-amount"><strong>− ₹{{ calc.ret|int }}</strong></td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SETTLEMENT SUMMARY -->
+      <section class="settlement">
+        <div class="settlement-notes">
+          <h3 class="notes-title">હિસાબની નોંધ</h3>
+          <p>• પરત કરેલ આઈસ્ક્રીમની રકમ પહેલાં બાદ કરવામાં આવી છે.</p>
+          <p>• ડિસ્ટ્રિબ્યુટરનો હિસ્સો: કુલ વેચાણનો <b>40%</b>.</p>
+          <p>• કંપનીનો હિસ્સો: કુલ વેચાણનો <b>60%</b>.</p>
+          <p>• ઓનલાઈન રકમ (જો હોય તો) કંપનીના હિસ્સામાં એડજસ્ટ કરવામાં આવશે.</p>
+          {% if bill.notes %}
+          <p style="margin-top: 4px"><b>Order note:</b> {{ bill.notes }}</p>
+          {% endif %}
+        </div>
+
+        <div class="calculation-box">
+          <div class="account-summary-title">હિસાબનો સારાંશ</div>
+          <div class="calc-row">
+            <span>આપેલ આઈસ્ક્રીમ</span><b>₹{{ calc.out|int }}</b>
+          </div>
+          <div class="calc-row return-value-row">
+            <span>પરત કરેલ આઈસ્ક્રીમ</span><b>− ₹{{ calc.ret|int }}</b>
+          </div>
+          <div class="calc-row calc-net">
+            <span>કારીગરનું કુલ વેચાણ</span><b>₹{{ calc.net|int }}</b>
+          </div>
+          <div class="calc-row share-row">
+            <span><strong><b>{{ bill.distributor_name.split()[0] }}</b></strong> નો હિસ્સો · 40%</span>
+            <b>₹{{ calc.dist|int }}</b>
+          </div>
+          <div class="calc-row share-row company-share">
+            <span><strong><b>કંપની</b></strong> નો હિસ્સો · 60%</span><b>₹{{ calc.ours|int }}</b>
+          </div>
+          {% if bill.online_payment and bill.online_payment > 0 %}
+          <div class="calc-row online-row">
+            <span>ઓનલાઈન મળેલ રકમ</span><b>− ₹{{ bill.online_payment|int }}</b>
+          </div>
+          {% endif %}
+          <div class="calc-row grand-row">
+            <span>બાકી લેવાની રોકડ રકમ</span><b>₹{{ bill.final_amount|int }}</b>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-green-line" aria-hidden="true"></div>
+
+      <!-- FOOTER -->
+      <footer class="invoice-footer">
+        <div>
+          <strong>તમારા ઓર્ડર માટે આભાર.</strong>
+          <span>કૃપા કરીને આ બિલ તમારા રેકોર્ડ માટે સાચવી રાખશો.</span>
+        </div>
+        <div class="footer-meta">
+          <strong>{{ settings.business_name if settings else 'Bhumi Ice-Cream' }}</strong>
+          <span class="generated-timestamp">
+            {% set created_ts = bill.created_at if bill.created_at is defined and bill.created_at else none %}
+            {% set updated_ts = bill.updated_at if bill.updated_at is defined and bill.updated_at else none %}
+            {% set has_been_updated = updated_ts is not none %}
+
+            <span id="timestampLabel">{{ "Updated" if has_been_updated else "Generated" }}</span>:
+            <span id="generatedTimestamp">
+              {% if has_been_updated %}
+              {% if updated_ts.strftime is defined %}
+              {{ updated_ts.strftime('%d %b %Y, %I:%M:%S %p') }}
+              {% else %}
+              {{ updated_ts }}
+              {% endif %}
+              {% elif created_ts %}
+              {% if created_ts.strftime is defined %}
+              {{ created_ts.strftime('%d %b %Y, %I:%M:%S %p') }}
+              {% else %}
+              {{ created_ts }}
+              {% endif %}
+              {% else %}
+              —
+              {% endif %}
+            </span>
+          </span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="actions no-print">
+    <a class="btn light history-action" href="/history">
+      <span class="action-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7v5h5" />
+          <path d="M5.1 12a7 7 0 1 0 2-5" />
+          <path d="M12 8v5l3 2" />
+        </svg>
+      </span>
+      <span>History</span>
+    </a>
+
+    <a class="btn light edit-action" href="/orders/edit/{{ bill.id }}" data-edit-url="/orders/edit/{{ bill.id }}"
+      onclick="openEditConfirm(event, this)">
+      <span class="action-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 20h4L19 9a2 2 0 0 0-4-4L4 16v4Z" />
+          <path d="m13.5 6.5 4 4" />
+        </svg>
+      </span>
+      <span>Edit Order</span>
+    </a>
+
+    <button type="button" class="btn primary print-action" id="printBillButton">
+      <span class="action-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 9V4h12v5" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <path d="M6 14h12v6H6z" />
+          <path d="M17 12h.01" />
+        </svg>
+      </span>
+      <span>Save PDF</span>
+    </button>
+
+    <button type="button" class="btn whatsapp" id="whatsappBillButton">
+      <span class="action-icon" aria-hidden="true">
+        <i class="fa-brands fa-whatsapp"></i>
+      </span>
+      <span>Share</span>
+    </button>
+
+    <button type="button" class="btn danger delete-action" id="openDeleteModal">
+      <span class="action-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7h16" />
+          <path d="M9 7V4h6v3" />
+          <path d="M7 7l1 13h8l1-13" />
+          <path d="M10 11v5" />
+          <path d="M14 11v5" />
+        </svg>
+      </span>
+      <span>Delete</span>
+    </button>
+  </div>
+
+  <!-- DELETE MODAL -->
+  <div class="delete-modal" id="deleteModal" aria-hidden="true">
+    <div class="delete-modal-backdrop" data-close-delete></div>
+    <div class="delete-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <button type="button" class="delete-modal-close" data-close-delete aria-label="Close">&times;</button>
+      <div class="delete-modal-icon">!</div>
+      <div class="delete-modal-content">
+        <div class="delete-modal-eyebrow">DELETE ORDER</div>
+        <h3 id="deleteModalTitle" style="margin: 0 0 8px; font-size: 20px;">Delete this order?</h3>
+        <p style="color: #64748b; font-size: 13px; margin-bottom: 10px;">This action will permanently remove this order and all its entries.</p>
+        <div class="delete-modal-details">
+          <div><span>Bill No.</span><strong>{{ bill.bill_number }}</strong></div>
+          <div><span>Distributor</span><strong>{{ bill.distributor_name }}</strong></div>
+          <div><span>Order Date</span><strong>{{ bill.bill_date|date_ind }}</strong></div>
+        </div>
+        <form method="post" action="{{ url_for('delete_order', bid=bill.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="delete-modal-actions">
+            <button type="button" class="btn light" data-close-delete>Cancel</button>
+            <button type="submit" class="btn danger">Delete Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="edit-modal" id="editConfirmModal" aria-hidden="true">
+    <div class="edit-modal-backdrop" data-edit-close></div>
+    <div class="edit-modal-card" role="dialog" aria-modal="true" aria-labelledby="editConfirmTitle">
+      <button type="button" class="edit-modal-close" aria-label="Close" data-edit-close>&times;</button>
+      <div class="edit-modal-icon">✎</div>
+      <div class="edit-modal-content">
+        <div class="edit-modal-eyebrow">EDIT ORDER</div>
+        <h3 id="editConfirmTitle" style="margin: 0 0 8px; font-size: 20px;">Edit this order?</h3>
+        <p style="color: #64748b; font-size: 13px; margin-bottom: 10px;">Please confirm before opening the order for editing.</p>
+        <div class="edit-modal-details">
+          <div><span>Bill No.</span><strong>{{ bill.bill_number }}</strong></div>
+          <div><span>Distributor</span><strong>{{ bill.distributor_name }}</strong></div>
+        </div>
+        <div class="edit-modal-actions">
+          <a class="btn edit-confirm" id="editConfirmProceed" href="#">Yes, Edit Order</a>
+          <button type="button" class="btn light" data-edit-close>Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCRIPT LOGIC -->
+<script>
+  (() => {
+    /* Print handling without blurring images */
+    const printButton = document.getElementById("printBillButton");
+    if (!printButton) return;
+
+    printButton.addEventListener("click", () => {
+      const distributorElement = document.querySelector('.compact-order-info .info-card:nth-child(2) .info-value');
+      const billNumberElement = document.querySelector('.document-number strong');
+      const orderDateElement = document.querySelector('.compact-order-info .info-card:nth-child(3) .info-value');
+
+      const distributorName = (distributorElement?.textContent || '').trim();
+      const firstName = distributorName.split(/\s+/)[0] || 'Distributor';
+      const billNumber = (billNumberElement?.textContent || '').trim();
+      const orderDate = (orderDateElement?.textContent || '').trim().replace(/\//g, '-');
+
+      const safeFirstName = firstName.replace(/[\\/:*?"<>|]/g, '');
+      const safeBillNumber = billNumber.replace(/[\\/:*?"<>|]/g, '');
+      const safeOrderDate = orderDate.replace(/[\\/:*?"<>|]/g, '-');
+
+      document.title = `${safeFirstName} ${safeOrderDate} ${safeBillNumber}`.trim();
+      window.print();
+    });
+  })();
+
+  /* WhatsApp Share Handling */
+  (() => {
+    const button = document.getElementById("whatsappBillButton");
+    if (!button) return;
+
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    button.addEventListener("click", async () => {
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Preparing…";
+
+      try {
+        if (isMobile && navigator.share) {
+          const response = await fetch("{{ url_for('whatsapp_download', bid=bill.id) }}");
+          if (!response.ok) throw new Error("Could not create the bill PDF.");
+
+          const blob = await response.blob();
+          const distributorElement = document.querySelector(".compact-order-info .info-card:nth-child(2) .info-value");
+          const distributorName = distributorElement?.textContent.trim() || "Distributor";
+
+          const rawBillDate = "{{ bill.bill_date }}";
+          const dateParts = rawBillDate.split("-");
+          const safeDate = dateParts.length === 3 ? `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}` : rawBillDate.replace(/[\\/:*?"<>|]/g, "-");
+          const fileName = `${distributorName}_${safeDate}.pdf`.replace(/[\\/:*?"<>|]/g, "-").trim() || "Distributor.pdf";
+
+          const file = new File([blob], fileName, { type: "application/pdf" });
+
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+            throw new Error("This phone cannot share PDF files directly.");
+          }
+
+          await navigator.share({ title: `${distributorName} Bill`, files: [file] });
+          button.textContent = "Shared ✓";
+        } else {
+          const response = await fetch("{{ url_for('whatsapp_pdf', bid=bill.id) }}");
+          const data = await response.json();
+          if (!response.ok || !data.success) throw new Error(data.error || "Could not create PDF.");
+
+          const launch = await fetch("{{ url_for('whatsapp_launch', bid=bill.id) }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token() }}" },
+            body: JSON.stringify({ pdf_path: data.pdf_path })
+          });
+          const launchData = await launch.json();
+          if (!launch.ok || !launchData.success) throw new Error(launchData.error || "Could not open WhatsApp.");
+
+          button.textContent = "WhatsApp Ready ✓";
+        }
+
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.disabled = false;
+        }, 1800);
+      } catch (error) {
+        console.error(error);
+        button.textContent = "Failed";
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.disabled = false;
+        }, 3000);
+      }
+    });
+  })();
+
+  /* Delete Modal Controls */
+  (() => {
+    const modal = document.getElementById("deleteModal");
+    const openButton = document.getElementById("openDeleteModal");
+    if (!modal || !openButton) return;
+
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
+    const openModal = () => { modal.classList.add("show"); document.body.classList.add("modal-open"); };
+    const closeModal = () => { modal.classList.remove("show"); document.body.classList.remove("modal-open"); };
+
+    openButton.addEventListener("click", openModal);
+    modal.querySelectorAll("[data-close-delete]").forEach(el => el.addEventListener("click", closeModal));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("show")) closeModal(); });
+  })();
+
+  /* Edit Modal Controls */
+  (() => {
+    const modal = document.getElementById("editConfirmModal");
+    const proceed = document.getElementById("editConfirmProceed");
+    if (!modal || !proceed) return;
+
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
+    window.openEditConfirm = function (event, el) {
+      if (event) event.preventDefault();
+      const url = el.getAttribute("data-edit-url") || el.getAttribute("href");
+      if (!url) return;
+      proceed.setAttribute("href", url);
+      modal.classList.add("show");
+      document.body.classList.add("modal-open");
+    };
+
+    const closeEditConfirm = () => { modal.classList.remove("show"); document.body.classList.remove("modal-open"); };
+
+    modal.querySelectorAll("[data-edit-close]").forEach(el => el.addEventListener("click", closeEditConfirm));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("show")) closeEditConfirm(); });
+  })();
+</script>
+
+{% endblock %}

@@ -1,0 +1,1137 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .um-page {
+    --um-green: #176b58;
+    --um-green-dark: #105342;
+    --um-green-light: #eaf5f0;
+    --um-gold: #d99b32;
+    --um-text: #202c35;
+    --um-muted: #78858e;
+    --um-border: #e8eeeb;
+    --um-surface: var(--card-bg, #ffffff);
+    color: var(--text-color, var(--um-text));
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 4px 0 30px;
+  }
+
+  .um-page * {
+    box-sizing: border-box;
+  }
+
+  .um-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 25px;
+  }
+
+  .um-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .um-heading-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--um-green-light);
+    color: var(--um-green);
+    font-size: 25px;
+  }
+
+  .um-eyebrow {
+    color: var(--um-green);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .um-header h1 {
+    margin: 0;
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 850;
+    letter-spacing: -1px;
+  }
+
+  .um-subtitle {
+    margin: 5px 0 0;
+    color: var(--um-muted);
+    font-size: 13px;
+  }
+
+  .um-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: var(--um-green);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+    white-space: nowrap;
+  }
+
+  .um-btn:hover {
+    background: var(--um-green-dark);
+    transform: translateY(-1px);
+  }
+
+  .um-btn:focus-visible,
+  .um-page input:focus-visible,
+  .um-page select:focus-visible {
+    outline: 3px solid #176b5840;
+    outline-offset: 2px;
+  }
+
+  .um-btn-light {
+    background: var(--um-green-light);
+    color: var(--um-green) !important;
+  }
+
+  .um-btn-light:hover {
+    background: #dceee5;
+  }
+
+  .um-btn-danger {
+    background: #fff0ef;
+    color: #ad3d3d !important;
+  }
+
+  .um-btn-danger:hover {
+    background: #ffe1df;
+    color: #912d2d !important;
+  }
+
+  .um-btn-small {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  .um-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .um-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 18px;
+    background: var(--um-surface);
+    border: 1px solid var(--um-border);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px #17203308;
+  }
+
+  .um-stat-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: var(--um-green-light);
+    font-size: 19px;
+  }
+
+  .um-stat:nth-child(2) .um-stat-icon {
+    background: #eaf5f0;
+  }
+
+  .um-stat:nth-child(3) .um-stat-icon {
+    background: #fff4df;
+  }
+
+  .um-stat:nth-child(4) .um-stat-icon {
+    background: #eef1ff;
+  }
+
+  .um-stat-label {
+    color: var(--um-muted);
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  .um-stat-value {
+    display: block;
+    margin-top: 4px;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -1px;
+  }
+
+  .um-layout {
+    display: grid;
+    grid-template-columns: minmax(270px, 350px) minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .um-panel {
+    min-width: 0;
+    padding: 21px;
+    background: var(--um-surface);
+    border: 1px solid var(--um-border);
+    border-radius: 17px;
+    box-shadow: 0 5px 20px #17203308;
+  }
+
+  .um-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 19px;
+  }
+
+  .um-panel-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: var(--um-green-light);
+    color: var(--um-green);
+    font-size: 18px;
+  }
+
+  .um-panel h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 850;
+  }
+
+  .um-panel-description {
+    margin: 5px 0 0;
+    color: var(--um-muted);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .um-field {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .um-required {
+    color: #c44b4b;
+  }
+
+  .um-page input,
+  .um-page select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--um-border);
+    border-radius: 10px;
+    background: var(--um-surface);
+    color: var(--text-color, var(--um-text));
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .um-page input::placeholder {
+    color: #9ba5ad;
+  }
+
+  .um-page input:focus,
+  .um-page select:focus {
+    border-color: var(--um-green);
+    outline: none;
+  }
+
+  .um-create-btn {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 19px;
+  }
+
+  .um-note {
+    margin-top: 17px;
+    padding: 12px;
+    border: 1px solid #e5eee9;
+    border-radius: 11px;
+    background: #f5f9f6;
+    color: #62766b;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .um-note strong {
+    color: var(--um-green);
+  }
+
+  .um-distributor-field[hidden] {
+    display: none !important;
+  }
+
+  .um-list-panel {
+    padding: 21px;
+  }
+
+  .um-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-bottom: 18px;
+  }
+
+  .um-search-wrap {
+    position: relative;
+    width: min(100%, 280px);
+  }
+
+  .um-search-wrap span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--um-muted);
+    pointer-events: none;
+  }
+
+  .um-search-wrap input {
+    padding-left: 35px;
+  }
+
+  .um-account-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .um-account {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--um-border);
+    border-radius: 14px;
+    background: var(--um-surface);
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .um-account:hover {
+    border-color: #b9d8c9;
+    box-shadow: 0 5px 16px #1720330a;
+  }
+
+  .um-account-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .um-account-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .um-avatar {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--um-green-light);
+    color: var(--um-green);
+    font-size: 15px;
+    font-weight: 850;
+    text-transform: uppercase;
+  }
+
+  .um-account-name {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .um-account-username {
+    margin-top: 3px;
+    color: var(--um-muted);
+    font-size: 10px;
+  }
+
+  .um-role {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eaf5f0;
+    color: #176b58;
+    font-size: 9px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .um-role.staff {
+    background: #fff4df;
+    color: #94620c;
+  }
+
+  .um-role.distributor {
+    background: #eef1ff;
+    color: #4e5eaf;
+  }
+
+  .um-account-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--um-border);
+    border-bottom: 1px solid var(--um-border);
+  }
+
+  .um-detail-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--um-muted);
+    font-size: 9px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .um-detail-value {
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .um-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .um-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #20a36a;
+  }
+
+  .um-status.off::before {
+    background: #d34d4d;
+  }
+
+  .um-status.off {
+    color: #b54747;
+  }
+
+  .um-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px;
+  }
+
+  .um-account-actions form {
+    margin: 0;
+  }
+
+  .um-reset-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--um-border);
+  }
+
+  .um-reset-form input {
+    min-height: 36px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .um-reset-form button {
+    grid-column: 1 / -1;
+  }
+
+  .um-password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .um-password-field > input {
+    width: 100%;
+    padding-right: 48px;
+  }
+
+  .um-password-toggle {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--um-muted);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .um-password-toggle:hover {
+    background: var(--um-green-light);
+    color: var(--um-green);
+  }
+
+  .um-password-toggle:focus-visible {
+    outline: 2px solid var(--um-green);
+    outline-offset: 1px;
+  }
+
+  .um-reset-form .um-password-field {
+    min-width: 0;
+  }
+
+  .um-reset-form .um-password-field input {
+    min-width: 0;
+    padding-right: 42px;
+  }
+
+  .um-reset-form .um-password-toggle {
+    right: 4px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .um-empty {
+    grid-column: 1 / -1;
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--um-muted);
+    font-size: 12px;
+    border: 1px dashed var(--um-border);
+    border-radius: 13px;
+  }
+
+  .um-footer-note {
+    margin-top: 17px;
+    padding: 12px 13px;
+    border-radius: 11px;
+    background: #f5f8f6;
+    color: #6e7d75;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .um-page form[data-confirm] button:disabled {
+    opacity: .7;
+    cursor: wait;
+  }
+
+  @media (max-width: 1100px) {
+    .um-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .um-create-panel {
+      max-width: none;
+    }
+
+    .um-account-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .um-page {
+      padding-top: 0;
+    }
+
+    .um-header {
+      align-items: flex-start;
+    }
+
+    .um-header > a {
+      width: 100%;
+    }
+
+    .um-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .um-stat {
+      padding: 12px;
+      gap: 9px;
+    }
+
+    .um-stat-icon {
+      width: 35px;
+      height: 35px;
+      font-size: 16px;
+    }
+
+    .um-stat-value {
+      font-size: 21px;
+    }
+
+    .um-stat-label {
+      font-size: 10px;
+    }
+
+    .um-account-list {
+      grid-template-columns: 1fr;
+    }
+
+    .um-panel,
+    .um-list-panel {
+      padding: 15px;
+    }
+
+    .um-toolbar {
+      align-items: stretch;
+    }
+
+    .um-search-wrap {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .um-heading {
+      align-items: flex-start;
+    }
+
+    .um-heading-icon {
+      width: 43px;
+      height: 43px;
+    }
+
+    .um-account-details {
+      grid-template-columns: 1fr;
+    }
+
+    .um-reset-form {
+      grid-template-columns: 1fr;
+    }
+
+    .um-reset-form button {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<div class="um-page">
+
+  <!-- PAGE HEADER -->
+  <header class="um-header">
+    <div class="um-heading">
+      <div class="um-heading-icon">👥</div>
+      <div>
+        <div class="um-eyebrow">Bhumi Ice-Cream · Administration</div>
+        <h1>User Management</h1>
+        <p class="um-subtitle">
+          Manage accounts, roles and access permissions.
+        </p>
+      </div>
+    </div>
+
+    <a class="um-btn um-btn-light"
+       href="{{ url_for('audit_logs') }}">
+      ↗ Activity Logs
+    </a>
+  </header>
+
+  <!-- ACCOUNT STATISTICS -->
+  <section class="um-stats">
+
+    <div class="um-stat">
+      <div class="um-stat-icon">👥</div>
+      <div>
+        <div class="um-stat-label">Total Accounts</div>
+        <strong class="um-stat-value">{{ users|length }}</strong>
+      </div>
+    </div>
+
+    <div class="um-stat">
+      <div class="um-stat-icon">👑</div>
+      <div>
+        <div class="um-stat-label">Active Owners</div>
+        <strong class="um-stat-value">{{ counts.owner }}</strong>
+      </div>
+    </div>
+
+    <div class="um-stat">
+      <div class="um-stat-icon">🧑‍💼</div>
+      <div>
+        <div class="um-stat-label">Active Staff</div>
+        <strong class="um-stat-value">{{ counts.staff }}</strong>
+      </div>
+    </div>
+
+    <div class="um-stat">
+      <div class="um-stat-icon">🚚</div>
+      <div>
+        <div class="um-stat-label">Active Distributors</div>
+        <strong class="um-stat-value">{{ counts.distributor }}</strong>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="um-layout">
+
+    <!-- CREATE ACCOUNT -->
+    <section class="um-panel um-create-panel">
+
+      <div class="um-panel-heading">
+        <div class="um-panel-icon">＋</div>
+        <div>
+          <h2>Create Account</h2>
+          <p class="um-panel-description">
+            Add a new owner, staff member or distributor.
+          </p>
+        </div>
+      </div>
+
+      <form method="post"
+            action="{{ url_for('create_user') }}"
+            data-confirm="Create this new account? Please verify the account details before continuing.">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label class="um-field">
+          Display Name <span class="um-required">*</span>
+        </label>
+
+        <input name="display_name"
+               placeholder="Enter full name"
+               maxlength="100"
+               autocomplete="name"
+               required>
+
+        <label class="um-field">
+          Username <span class="um-required">*</span>
+        </label>
+
+        <input name="username"
+               placeholder="Choose a unique username"
+               maxlength="60"
+               autocomplete="off"
+               required>
+
+        <label class="um-field">
+          Account Role <span class="um-required">*</span>
+        </label>
+
+        <select name="role" id="newRole" required>
+          <option value="staff">Staff · View only</option>
+          <option value="distributor">Distributor · Own activity</option>
+          <option value="owner">Owner / Admin · Full access</option>
+        </select>
+
+        <div id="distributorField"
+             class="um-distributor-field"
+             hidden>
+
+          <label class="um-field">
+            Link Distributor Record
+          </label>
+
+          <select name="distributor_id">
+            <option value="">Choose distributor</option>
+
+            {% for d in distributors %}
+              <option value="{{ d.id }}">{{ d.name }}</option>
+            {% endfor %}
+
+          </select>
+        </div>
+
+        <label class="um-field">
+          Temporary Password <span class="um-required">*</span>
+        </label>
+
+        <div class="um-password-field">
+          <input
+            type="password"
+            id="createAccountPassword"
+            name="password"
+            minlength="10"
+            autocomplete="new-password"
+            placeholder="Minimum 10 characters"
+            required
+          >
+          <button
+            type="button"
+            class="um-password-toggle"
+            data-password-toggle="createAccountPassword"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show password"
+          >👁</button>
+        </div>
+
+        <button class="um-btn um-create-btn" type="submit">
+          ＋ Create Account
+        </button>
+
+      </form>
+
+      <div class="um-note">
+        <strong>Security information</strong><br>
+        Passwords are stored as one-way scrypt hashes. Owners cannot view
+        existing passwords. Use the password reset process to issue a
+        temporary password.
+      </div>
+
+    </section>
+
+    <!-- ACCOUNT LIST -->
+    <section class="um-panel um-list-panel">
+
+      <div class="um-toolbar">
+        <div class="um-panel-heading" style="margin:0;">
+          <div class="um-panel-icon">📋</div>
+          <div>
+            <h2>All Accounts</h2>
+            <p class="um-panel-description">
+              Review and manage registered accounts.
+            </p>
+          </div>
+        </div>
+
+        <div class="um-search-wrap">
+          <span>⌕</span>
+          <input type="search"
+                 id="userSearch"
+                 placeholder="Search accounts..."
+                 aria-label="Search accounts">
+        </div>
+      </div>
+
+      <div class="um-account-list" id="usersList">
+
+        {% for u in users %}
+
+          <article class="um-account"
+                   data-search="{{ (u.display_name ~ ' ' ~ u.username ~ ' ' ~ u.role ~ ' ' ~ (u.distributor_name or ''))|lower }}">
+
+            <div class="um-account-top">
+
+              <div class="um-account-identity">
+
+                <div class="um-avatar">
+                  {{ u.display_name[:1] }}
+                </div>
+
+                <div style="min-width:0;">
+                  <div class="um-account-name">
+                    {{ u.display_name }}
+                  </div>
+
+                  <div class="um-account-username">
+                    @{{ u.username }}
+                  </div>
+                </div>
+
+              </div>
+
+              <span class="um-role {{ u.role }}">
+                {{ u.role|title }}
+              </span>
+
+            </div>
+
+            <div class="um-account-details">
+
+              <div>
+                <span class="um-detail-label">Account Status</span>
+
+                <span class="um-status {{ 'off' if not u.active else '' }}">
+                  {{ 'Active' if u.active else 'Disabled' }}
+                </span>
+              </div>
+
+              <div>
+                <span class="um-detail-label">Last Login</span>
+                <span class="um-detail-value">
+                  {{ u.last_login_at or 'Never' }}
+                </span>
+              </div>
+
+              <div>
+                <span class="um-detail-label">Distributor</span>
+                <span class="um-detail-value">
+                  {{ u.distributor_name or '—' }}
+                </span>
+              </div>
+
+              <div>
+                <span class="um-detail-label">Account ID</span>
+                <span class="um-detail-value">#{{ u.id }}</span>
+              </div>
+
+            </div>
+
+            <div class="um-account-actions">
+
+              {% if u.role == 'staff' %}
+
+                <a class="um-btn um-btn-light um-btn-small"
+                   href="{{ url_for('staff_permissions', uid=u.id) }}">
+                  ⚙ Permissions
+                </a>
+
+              {% endif %}
+
+              <form method="post"
+                    action="{{ url_for('toggle_user', uid=u.id) }}"
+                    data-confirm="{{ 'Disable' if u.active else 'Enable' }} the account for {{ u.display_name }}?">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="um-btn um-btn-small {{ 'um-btn-danger' if u.active else 'um-btn-light' }}">
+
+                  {{ 'Disable Account' if u.active else 'Enable Account' }}
+
+                </button>
+
+              </form>
+
+            </div>
+
+            {% if u.id != current_user.id %}
+
+              <form method="post"
+                    action="{{ url_for('reset_user_password', uid=u.id) }}"
+                    class="um-reset-form"
+                    data-confirm="Reset the password for {{ u.display_name }}? This will revoke their active sessions and require a password change at their next sign-in.">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="um-password-field">
+                  <input
+                    type="password"
+                    id="resetPassword{{ u.id }}"
+                    name="password"
+                    placeholder="New temporary password"
+                    minlength="10"
+                    autocomplete="new-password"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="um-password-toggle"
+                    data-password-toggle="resetPassword{{ u.id }}"
+                    aria-label="Show new temporary password"
+                    aria-pressed="false"
+                    title="Show password"
+                  >👁</button>
+                </div>
+
+                <div class="um-password-field">
+                  <input
+                    type="password"
+                    id="ownerPassword{{ u.id }}"
+                    name="owner_password"
+                    placeholder="Your Owner password"
+                    autocomplete="current-password"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="um-password-toggle"
+                    data-password-toggle="ownerPassword{{ u.id }}"
+                    aria-label="Show Owner password"
+                    aria-pressed="false"
+                    title="Show password"
+                  >👁</button>
+                </div>
+
+                <button type="submit"
+                        class="um-btn um-btn-light um-btn-small">
+                  🔒 Reset Password
+                </button>
+
+              </form>
+
+            {% endif %}
+
+          </article>
+
+        {% else %}
+
+          <div class="um-empty">
+            <div style="font-size:30px;margin-bottom:10px;">👥</div>
+            <strong>No accounts found</strong>
+            <p>Create an account to get started.</p>
+          </div>
+
+        {% endfor %}
+
+        <div class="um-empty"
+             id="noSearchResults"
+             hidden>
+          No accounts match your search.
+        </div>
+
+      </div>
+
+      <div class="um-footer-note">
+        <strong>Important:</strong>
+        Password resets revoke the target account's active sessions and
+        require a password change at the next sign-in. Owners cannot reset
+        their own password here; use Account Security.
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Show or hide password fields without sending their values anywhere.
+  document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const inputId = button.dataset.passwordToggle;
+      const passwordInput = document.getElementById(inputId);
+
+      if (!passwordInput) return;
+
+      const shouldShow = passwordInput.type === "password";
+      passwordInput.type = shouldShow ? "text" : "password";
+
+      button.textContent = shouldShow ? "🙈" : "👁";
+      button.setAttribute("aria-pressed", String(shouldShow));
+      button.setAttribute(
+        "aria-label",
+        shouldShow ? "Hide password" : "Show password"
+      );
+      button.title = shouldShow ? "Hide password" : "Show password";
+    });
+  });
+
+  // Show distributor selection only for distributor accounts.
+  const roleSelect = document.getElementById("newRole");
+  const distributorField = document.getElementById("distributorField");
+
+  function updateDistributorField() {
+    if (!roleSelect || !distributorField) return;
+
+    const isDistributor = roleSelect.value === "distributor";
+
+    distributorField.hidden = !isDistributor;
+
+    const distributorSelect =
+      distributorField.querySelector("select");
+
+    if (distributorSelect) {
+      distributorSelect.required = isDistributor;
+    }
+  }
+
+  roleSelect?.addEventListener("change", updateDistributorField);
+  updateDistributorField();
+
+
+  // Search accounts.
+  const searchInput = document.getElementById("userSearch");
+  const accountList = document.getElementById("usersList");
+  const noResults = document.getElementById("noSearchResults");
+
+  searchInput?.addEventListener("input", function () {
+    const query = this.value.trim().toLowerCase();
+
+    const accounts = accountList.querySelectorAll(".um-account");
+
+    let visibleCount = 0;
+
+    accounts.forEach(function (account) {
+      const searchText =
+        account.dataset.search || account.innerText.toLowerCase();
+
+      const matches = searchText.includes(query);
+
+      account.hidden = !matches;
+
+      if (matches) visibleCount++;
+    });
+
+    if (noResults) {
+      noResults.hidden = visibleCount !== 0;
+    }
+  });
+
+
+  // Ask exactly once before each account-changing form is submitted.
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      const message = form.dataset.confirm;
+
+      if (!window.confirm(message)) {
+        event.preventDefault();
+        return;
+      }
+
+      // Prevent accidental double submission after confirmation.
+      const submitButton = form.querySelector(
+        'button[type="submit"], button:not([type])'
+      );
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Please wait...";
+      }
+    });
+  });
+
+})();
+</script>
+
+{% endblock %}

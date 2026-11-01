@@ -1,0 +1,217 @@
+{% extends "base.html" %} {% block title %}Edit Order{% endblock %} {% block
+content %}
+
+<form method="post" action="/orders/update/{{bill.id}}" class="order-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="panel order-meta">
+    <div class="section-title">
+      <div>
+        <span class="section-kicker">UPDATE ORDER</span>
+        <h2>Edit Distributor Order</h2>
+        <p>Update date, distributor, products, returns or online amount.</p>
+      </div>
+    </div>
+
+    <div class="formgrid two">
+      <label>
+        Order Date
+        <input
+          name="bill_date"
+          type="date"
+          value="{{bill.bill_date}}"
+          required
+        />
+      </label>
+
+      <label>
+        Distributor
+        <select name="distributor_id" required>
+          {% for d in distributors %}
+          <option
+            value="{{d.id}}"
+            {% if d.id == bill.distributor_id %}selected{% endif %}
+          >
+            {{d.name}}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Online Amount Received
+        <span class="muted">(optional)</span>
+
+        <div class="money-input">
+          <span>₹</span>
+          <input
+            name="online_payment"
+            type="number"
+            min="0"
+            step="0.01"
+            value="{{'%.2f'|format(bill.online_payment or 0)}}"
+          />
+        </div>
+      </label>
+
+      <label>
+        Settlement
+        <div class="status-preview">
+          <span class="status-dot"></span>
+          Cash balance updates automatically
+        </div>
+      </label>
+
+      <label class="wide">
+        Notes
+        <textarea name="notes" rows="2">{{bill.notes or ''}}</textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel product-entry">
+    <div class="section-title">
+      <div>
+        <span class="section-kicker">PRODUCTS SUPPLIED</span>
+        <h2>Products Supplied</h2>
+      </div>
+
+      <button type="button" class="btn light" onclick="addRow('out')">
+        ＋ Add Product
+      </button>
+    </div>
+
+    <div class="entry-head">
+      <span>Product</span>
+      <span>Quantity</span>
+      <span></span>
+    </div>
+
+    <div id="out">
+      {% for i in items if i.item_type == 'outgoing' %}
+      <div class="row">
+        <select name="outgoing_product" required>
+          {% for p in products %}
+          <option
+            value="{{p.id}}"
+            {% if p.id == i.product_id %}selected{% endif %}
+          >
+            {{p.name}}
+          </option>
+          {% endfor %}
+        </select>
+
+        <input
+          name="outgoing_quantity"
+          type="number"
+          min="1"
+          value="{{i.quantity}}"
+          required
+        />
+
+        <button
+          type="button"
+          class="btn danger"
+          onclick="this.parentElement.remove()"
+        >
+          Remove
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel product-entry">
+    <div class="section-title">
+      <div>
+        <span class="section-kicker">PRODUCTS RETURNED</span>
+        <h2>Products Returned</h2>
+      </div>
+
+      <button type="button" class="btn light" onclick="addRow('ret')">
+        ＋ Add Return
+      </button>
+    </div>
+
+    <div class="entry-head">
+      <span>Product</span>
+      <span>Quantity</span>
+      <span></span>
+    </div>
+
+    <div id="ret">
+      {% for i in items if i.item_type == 'return' %}
+      <div class="row">
+        <select name="return_product">
+          <option value="">Select product</option>
+
+          {% for p in products %}
+          <option
+            value="{{p.id}}"
+            {% if p.id == i.product_id %}selected{% endif %}
+          >
+            {{p.name}}
+          </option>
+          {% endfor %}
+        </select>
+
+        <input
+          name="return_quantity"
+          type="number"
+          min="1"
+          value="{{i.quantity}}"
+        />
+
+        <button
+          type="button"
+          class="btn danger"
+          onclick="this.parentElement.remove()"
+        >
+          Remove
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="sticky">
+    <button class="btn primary big-btn">
+      Update Order & View Bill →
+    </button>
+  </div>
+</form>
+
+<script>
+  const opts = `{% for p in products %}<option value="{{p.id}}">{{p.name}}</option>{% endfor %}`;
+
+  function addRow(t) {
+    let ret = t === "ret",
+      box = document.getElementById(t),
+      pre = ret ? "return" : "outgoing";
+
+    box.insertAdjacentHTML(
+      "beforeend",
+      `<div class="row">
+        <select name="${pre}_product">
+          ${ret ? '<option value="">Select product</option>' : ""}
+          ${opts}
+        </select>
+
+        <input
+          name="${pre}_quantity"
+          type="number"
+          min="1"
+        >
+
+        <button
+          type="button"
+          class="btn danger"
+          onclick="this.parentElement.remove()"
+        >
+          Remove
+        </button>
+      </div>`
+    );
+  }
+</script>
+
+{% endblock %}

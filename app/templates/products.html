@@ -1,0 +1,1331 @@
+{% extends "base.html" %} {% block title %}Products{% endblock %} {% block
+content %}
+
+<style>
+  /* =========================================================
+   PRODUCT PAGE
+   Green + White Responsive Design
+   ========================================================= */
+
+  .products-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  /* =========================================================
+   PANELS
+   ========================================================= */
+
+  .products-page .panel {
+    background: #ffffff;
+    border: 1px solid #dcefe3;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 24px;
+
+    box-shadow: 0 8px 25px rgba(20, 100, 55, 0.07);
+  }
+
+  /* =========================================================
+   HEADER
+   ========================================================= */
+
+  .section-title {
+    margin-bottom: 26px;
+  }
+
+  .section-kicker {
+    display: inline-block;
+
+    color: #18864b;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+    margin-bottom: 6px;
+  }
+
+  .products-page h2 {
+    margin: 0;
+
+    color: #123c28;
+
+    font-size: 27px;
+    font-weight: 750;
+  }
+
+  .section-title p {
+    margin: 7px 0 0;
+
+    color: #718277;
+
+    font-size: 14px;
+  }
+
+  /* =========================================================
+   ADD PRODUCT FORM
+   ========================================================= */
+
+  .product-form {
+    display: grid;
+
+    grid-template-columns:
+      minmax(200px, 1.4fr)
+      minmax(130px, 0.8fr)
+      minmax(150px, 0.9fr)
+      minmax(130px, 0.8fr)
+      auto;
+
+    gap: 16px;
+
+    align-items: end;
+  }
+
+  .products-page label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    color: #315341;
+
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .products-page input {
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    padding: 11px 13px;
+
+    border: 1px solid #cfe3d6;
+    border-radius: 9px;
+
+    background: #fbfefc;
+
+    color: #173d29;
+
+    font-size: 13px;
+
+    outline: none;
+
+    transition: 0.2s ease;
+  }
+
+  .products-page input:hover {
+    border-color: #9fcbb0;
+  }
+
+  .products-page input:focus {
+    border-color: #249b5a;
+
+    background: #ffffff;
+
+    box-shadow: 0 0 0 3px rgba(36, 155, 90, 0.11);
+  }
+
+  /* =========================================================
+   BUTTONS
+   ========================================================= */
+
+  .btn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 8px 12px;
+
+    background: #198754;
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+      background 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .btn:hover {
+    background: #147344;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.16);
+  }
+
+  .btn.primary {
+    height: 42px;
+
+    padding: 0 17px;
+
+    background: #168a4b;
+  }
+
+  .btn.primary:hover {
+    background: #116e3c;
+  }
+
+  .btn.light {
+    background: #eef8f1;
+
+    color: #167342;
+
+    border: 1px solid #cfe9d8;
+  }
+
+  .btn.light:hover {
+    background: #dff2e5;
+  }
+
+  .btn.edit {
+    background: #e9f7ee;
+
+    color: #15723f;
+
+    border: 1px solid #cce7d5;
+  }
+
+  .btn.edit:hover {
+    background: #d9f0e1;
+  }
+
+  .btn.cancel {
+    background: #f2f5f3;
+
+    color: #53675b;
+
+    border: 1px solid #dce5df;
+  }
+
+  .btn.cancel:hover {
+    background: #e7ece9;
+  }
+
+  .btn.danger {
+    background: #fff1f0;
+
+    color: #c0392b;
+
+    border: 1px solid #f0ceca;
+  }
+
+  .btn.danger:hover {
+    background: #c0392b;
+
+    color: #ffffff;
+  }
+
+  .btn.save {
+    background: #198754;
+  }
+
+  /* =========================================================
+   LIST HEADER
+   ========================================================= */
+
+  .products-list-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+  }
+
+  .products-list-header h2 {
+    font-size: 21px !important;
+  }
+
+  .record-count {
+    padding: 6px 11px;
+
+    border-radius: 999px;
+
+    background: #edf8f1;
+
+    border: 1px solid #d4ebdc;
+
+    color: #187743;
+
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+   PRODUCT LIST
+   ========================================================= */
+
+  .product-list {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+  }
+
+  /* =========================================================
+   PRODUCT CARD - DESKTOP
+   ========================================================= */
+
+  .product-card {
+    display: grid;
+
+    grid-template-columns:
+      minmax(170px, 1.3fr)
+      minmax(110px, 0.8fr)
+      minmax(110px, 0.8fr)
+      minmax(100px, 0.7fr)
+      minmax(90px, 0.7fr)
+      auto;
+
+    align-items: center;
+
+    min-height: 70px;
+
+    padding: 13px 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #e0ede4;
+
+    border-radius: 13px;
+
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .product-card:hover {
+    border-color: #c8e3d1;
+
+    background: #fcfefd;
+
+    box-shadow: 0 5px 16px rgba(20, 100, 55, 0.06);
+  }
+
+  /* =========================================================
+   PRODUCT FIELDS
+   ========================================================= */
+
+  .product-field {
+    min-width: 0;
+
+    padding: 0 12px;
+
+    border-right: 1px solid #edf3ef;
+  }
+
+  .product-field:first-child {
+    padding-left: 4px;
+  }
+
+  .product-field:last-of-type {
+    border-right: none;
+  }
+
+  .field-label {
+    display: none;
+  }
+
+  .view-value {
+    display: block;
+
+    color: #294b37;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    line-height: 1.4;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+  }
+
+  .view-value.name {
+    color: #173d29;
+
+    font-weight: 750;
+  }
+
+  .view-value.muted {
+    color: #9aa9a0;
+  }
+
+  /* =========================================================
+   STATUS
+   ========================================================= */
+
+  .status-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 5px 9px;
+
+    border-radius: 999px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+  }
+
+  .status-active {
+    background: #e9f7ee;
+
+    color: #167342;
+
+    border: 1px solid #cce7d5;
+  }
+
+  .status-archived {
+    background: #f3f4f3;
+
+    color: #737d76;
+
+    border: 1px solid #dfe3e0;
+  }
+
+  /* =========================================================
+   EDIT INPUTS
+   ========================================================= */
+
+  .edit-input {
+    display: none !important;
+
+    padding: 8px 9px !important;
+
+    font-size: 12px !important;
+  }
+
+  .edit-mode .view-value,
+  .edit-mode .status-badge {
+    display: none;
+  }
+
+  .edit-mode .edit-input {
+    display: block !important;
+  }
+
+  /* =========================================================
+   ACTIONS
+   ========================================================= */
+
+  .product-actions {
+    min-width: 0;
+
+    padding-left: 12px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 5px;
+  }
+
+  .view-actions,
+  .edit-actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 5px;
+
+    flex-wrap: nowrap;
+  }
+
+  .edit-actions {
+    display: none;
+  }
+
+  .edit-mode .view-actions {
+    display: none;
+  }
+
+  .edit-mode .edit-actions {
+    display: flex;
+  }
+
+  /* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+  .empty-state {
+    padding: 45px 20px;
+
+    text-align: center;
+
+    border: 1px dashed #cfe3d6;
+
+    border-radius: 13px;
+
+    background: #fbfefc;
+
+    color: #789083;
+
+    font-size: 14px;
+  }
+
+  /* =========================================================
+   DELETE / ARCHIVE MODAL
+   ========================================================= */
+
+  .delete-modal {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(9, 38, 22, 0.48);
+
+    backdrop-filter: blur(5px);
+
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  .delete-modal.active {
+    display: flex;
+  }
+
+  .delete-modal-box {
+    width: min(430px, 100%);
+
+    padding: 28px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.22);
+
+    animation: modalIn 0.2s ease-out;
+  }
+
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+
+      transform: scale(0.94) translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .delete-icon {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 50%;
+
+    background: #fff1f0;
+
+    color: #c0392b;
+
+    font-size: 22px;
+  }
+
+  .delete-modal-box h3 {
+    margin: 0 0 7px;
+
+    color: #173d29;
+
+    font-size: 21px;
+  }
+
+  .delete-modal-box p {
+    margin: 0;
+
+    color: #6d7e73;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+  }
+
+  .delete-modal-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 9px;
+
+    margin-top: 23px;
+  }
+
+  .delete-modal-actions button {
+    min-width: 105px;
+  }
+
+  .confirm-delete {
+    background: #c0392b !important;
+
+    color: #ffffff !important;
+  }
+
+  .confirm-delete:hover {
+    background: #a93226 !important;
+  }
+
+  /* =========================================================
+   LARGE LAPTOP
+   ========================================================= */
+
+  @media (min-width: 1250px) {
+    .product-card {
+      grid-template-columns:
+        1.4fr
+        0.85fr
+        0.8fr
+        0.7fr
+        0.75fr
+        auto;
+    }
+
+    .product-actions {
+      min-width: 220px;
+    }
+  }
+
+  /* =========================================================
+   LAPTOP
+   ========================================================= */
+
+  @media (max-width: 1200px) and (min-width: 801px) {
+    .products-page .panel {
+      padding: 24px;
+    }
+
+    .product-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-form .btn {
+      width: fit-content;
+    }
+
+    .product-card {
+      grid-template-columns:
+        1.25fr
+        0.85fr
+        0.8fr
+        0.7fr
+        0.8fr
+        240px;
+    }
+
+    .product-actions {
+      min-width: 0;
+    }
+
+    .btn {
+      padding: 7px 9px;
+
+      font-size: 11px;
+    }
+  }
+
+  /* =========================================================
+   TABLET
+   ========================================================= */
+
+  @media (max-width: 800px) and (min-width: 601px) {
+    .product-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-form .btn {
+      width: fit-content;
+    }
+
+    .product-card {
+      grid-template-columns: 1fr 1fr;
+
+      gap: 0;
+
+      padding: 15px;
+    }
+
+    .product-field {
+      padding: 10px 8px;
+
+      border-right: none;
+
+      border-bottom: 1px solid #edf3ef;
+    }
+
+    .product-actions {
+      grid-column: 1 / -1;
+
+      padding: 12px 8px 0;
+
+      justify-content: flex-start;
+    }
+
+    .view-actions,
+    .edit-actions {
+      justify-content: flex-start;
+    }
+  }
+
+  /* =========================================================
+   MOBILE
+   ========================================================= */
+
+  @media (max-width: 600px) {
+    .products-page .panel {
+      padding: 17px;
+
+      border-radius: 14px;
+
+      margin-bottom: 16px;
+    }
+
+    .products-page h2 {
+      font-size: 21px;
+    }
+
+    .section-title p {
+      font-size: 13px;
+    }
+
+    /* -----------------------------------------------------
+       ADD FORM
+       ----------------------------------------------------- */
+
+    .product-form {
+      grid-template-columns: 1fr;
+
+      gap: 14px;
+    }
+
+    .product-form .btn {
+      width: 100%;
+    }
+
+    /* -----------------------------------------------------
+       LIST HEADER
+       ----------------------------------------------------- */
+
+    .products-list-header {
+      align-items: center;
+    }
+
+    .products-list-header h2 {
+      font-size: 19px !important;
+    }
+
+    /* -----------------------------------------------------
+       PRODUCT CARD
+       ----------------------------------------------------- */
+
+    .product-list {
+      gap: 11px;
+    }
+
+    .product-card {
+      display: grid;
+
+      grid-template-columns: 1fr 1fr;
+
+      gap: 0;
+
+      padding: 14px;
+
+      border-radius: 13px;
+    }
+
+    /* -----------------------------------------------------
+       PRODUCT FIELDS
+       ----------------------------------------------------- */
+
+    .product-field {
+      padding: 9px 7px;
+
+      border-right: none;
+
+      border-bottom: 1px solid #edf3ef;
+    }
+
+    .product-field:first-child {
+      padding-left: 7px;
+    }
+
+    .field-label {
+      display: block;
+
+      margin-bottom: 4px;
+
+      color: #809087;
+
+      font-size: 9px;
+
+      font-weight: 800;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.7px;
+    }
+
+    .view-value {
+      font-size: 13px;
+
+      white-space: normal;
+
+      overflow-wrap: anywhere;
+    }
+
+    /* -----------------------------------------------------
+       STATUS
+       ----------------------------------------------------- */
+
+    .status-badge {
+      font-size: 9px;
+
+      padding: 4px 7px;
+    }
+
+    /* -----------------------------------------------------
+       ACTIONS
+       ----------------------------------------------------- */
+
+    .product-actions {
+      grid-column: 1 / -1;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      padding: 12px 7px 1px;
+
+      display: block;
+
+      border: none;
+    }
+
+    .view-actions,
+    .edit-actions {
+      display: flex;
+
+      justify-content: flex-start;
+
+      align-items: center;
+
+      flex-wrap: nowrap;
+
+      gap: 6px;
+
+      width: 100%;
+    }
+
+    /*
+       Buttons deliberately stay compact.
+       They do NOT stretch to 100%.
+    */
+
+    .view-actions .btn,
+    .edit-actions .btn {
+      flex: 0 0 auto;
+
+      width: auto;
+
+      min-width: 0;
+
+      padding: 7px 9px;
+
+      font-size: 10px;
+
+      border-radius: 7px;
+    }
+
+    /* -----------------------------------------------------
+       EDIT INPUTS
+       ----------------------------------------------------- */
+
+    .edit-input {
+      font-size: 12px !important;
+
+      padding: 8px !important;
+    }
+
+    /* -----------------------------------------------------
+       DELETE MODAL
+       ----------------------------------------------------- */
+
+    .delete-modal {
+      padding: 16px;
+
+      align-items: center;
+
+      justify-content: center;
+    }
+
+    .delete-modal-box {
+      width: 100%;
+
+      max-width: 360px;
+
+      padding: 22px;
+
+      border-radius: 16px;
+
+      margin: auto;
+    }
+
+    .delete-modal-actions {
+      flex-direction: column-reverse;
+
+      width: 100%;
+    }
+
+    .delete-modal-actions button,
+    .delete-modal-actions form,
+    .delete-modal-actions form button {
+      width: 100%;
+    }
+  }
+
+  /* =========================================================
+   VERY SMALL MOBILE
+   ========================================================= */
+
+  @media (max-width: 380px) {
+    .products-page .panel {
+      padding: 14px;
+    }
+
+    .product-card {
+      padding: 12px;
+    }
+
+    .product-actions {
+      padding-left: 5px;
+
+      padding-right: 5px;
+    }
+
+    .view-actions,
+    .edit-actions {
+      gap: 4px;
+    }
+
+    .view-actions .btn,
+    .edit-actions .btn {
+      padding: 6px 7px;
+
+      font-size: 9px;
+    }
+  }
+</style>
+
+<div class="products-page">
+  <!-- =====================================================
+         PRODUCT MASTER
+         ===================================================== -->
+
+  <section class="panel">
+    <div class="section-title">
+      <span class="section-kicker"> MASTER DATA </span>
+
+      <h2>Product Master</h2>
+
+      <p>Add and maintain products.</p>
+    </div>
+
+    <form class="product-form" method="post" action="/products/add">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Product Name
+
+        <input name="name" required placeholder="Product name" />
+      </label>
+
+      <label>
+        Rate ₹
+
+        <input
+          name="price"
+          type="number"
+          step=".01"
+          min="0"
+          required
+          placeholder="0.00"
+        />
+      </label>
+
+      <label>
+        HSN
+
+        <input name="hsn_code" placeholder="HSN code" />
+      </label>
+
+      <label>
+        Unit
+
+        <input name="unit" value="Pieces" placeholder="Pieces" />
+      </label>
+
+      <button class="btn primary" type="submit">＋ Add Product</button>
+    </form>
+  </section>
+
+  <!-- =====================================================
+         PRODUCT LIST
+         ===================================================== -->
+
+  <section class="panel">
+    <div class="products-list-header">
+      <h2>Product List</h2>
+
+      <span class="record-count"> {{ products|length }} record(s) </span>
+    </div>
+
+    <div class="product-list">
+      {% for p in products %}
+
+      <!-- =================================================
+                 PRODUCT CARD
+                 ================================================= -->
+
+      <div class="product-card" id="product-row-{{ p.id }}">
+        <!-- PRODUCT NAME -->
+
+        <div class="product-field">
+          <span class="field-label"> Product </span>
+
+          <span class="view-value name"> {{ p.name }} </span>
+
+          <input
+            class="edit-input"
+            form="edit-form-{{ p.id }}"
+            name="name"
+            value="{{ p.name }}"
+            required
+          />
+        </div>
+
+        <!-- RATE -->
+
+        <div class="product-field">
+          <span class="field-label"> Rate </span>
+
+          <span class="view-value"> ₹{{ p.price }} </span>
+
+          <input
+            class="edit-input"
+            form="edit-form-{{ p.id }}"
+            name="price"
+            type="number"
+            step=".01"
+            min="0"
+            value="{{ p.price }}"
+            required
+          />
+        </div>
+
+        <!-- HSN -->
+
+        <div class="product-field">
+          <span class="field-label"> HSN </span>
+
+          <span class="view-value {% if not p.hsn_code %}muted{% endif %}">
+            {{ p.hsn_code or 'Not provided' }}
+          </span>
+
+          <input
+            class="edit-input"
+            form="edit-form-{{ p.id }}"
+            name="hsn_code"
+            value="{{ p.hsn_code or '' }}"
+            placeholder="HSN code"
+          />
+        </div>
+
+        <!-- UNIT -->
+
+        <div class="product-field">
+          <span class="field-label"> Unit </span>
+
+          <span class="view-value {% if not p.unit %}muted{% endif %}">
+            {{ p.unit or 'PCS' }}
+          </span>
+
+          <input
+            class="edit-input"
+            form="edit-form-{{ p.id }}"
+            name="unit"
+            value="{{ p.unit or 'PCS' }}"
+            placeholder="Unit"
+          />
+        </div>
+
+        <!-- STATUS -->
+
+        <div class="product-field">
+          <span class="field-label"> Status </span>
+
+          {% if p.active %}
+
+          <span class="status-badge status-active"> ● Active </span>
+
+          {% else %}
+
+          <span class="status-badge status-archived"> ● Archived </span>
+
+          {% endif %}
+        </div>
+
+        <!-- =================================================
+                     ACTIONS
+                     ================================================= -->
+
+        <div class="product-actions">
+          <!-- VIEW MODE -->
+
+          <div class="view-actions">
+            <button
+              class="btn edit"
+              type="button"
+              onclick="enableProductEdit('{{ p.id }}')"
+            >
+              ✎ Edit
+            </button>
+
+            <button
+              class="btn danger"
+              type="button"
+              onclick="openProductDeleteModal(
+                                '{{ p.id }}',
+                                '{{ p.name|e }}'
+                            )"
+            >
+              Delete/Archive
+            </button>
+          </div>
+
+          <!-- EDIT MODE -->
+
+          <div class="edit-actions">
+            <button class="btn save" type="submit" form="edit-form-{{ p.id }}">
+              ✓ Save
+            </button>
+
+            <button
+              class="btn cancel"
+              type="button"
+              onclick="cancelProductEdit('{{ p.id }}')"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================
+                 EDIT FORM
+                 ================================================= -->
+
+      <form
+        id="edit-form-{{ p.id }}"
+        method="post"
+        action="/products/edit/{{ p.id }}"
+      >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+
+      {% else %}
+
+      <div class="empty-state">No products.</div>
+
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- =========================================================
+     DELETE / ARCHIVE CONFIRMATION
+     ========================================================= -->
+
+<div
+  id="productDeleteModal"
+  class="delete-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="productDeleteTitle"
+>
+  <div class="delete-modal-box">
+    <div class="delete-icon">⚠</div>
+
+    <h3 id="productDeleteTitle">Delete / Archive Product?</h3>
+
+    <p id="productDeleteMessage">
+      Are you sure you want to delete or archive this product?
+    </p>
+
+    <div class="delete-modal-actions">
+      <button
+        type="button"
+        class="btn cancel"
+        onclick="closeProductDeleteModal()"
+      >
+        Cancel
+      </button>
+
+      <form id="productDeleteForm" method="post" action="">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn confirm-delete">Yes, Continue</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+   ENABLE PRODUCT EDIT
+   ========================================================= */
+
+  function enableProductEdit(id) {
+    const card = document.getElementById("product-row-" + id);
+
+    if (!card) {
+      return;
+    }
+
+    card.classList.add("edit-mode");
+
+    const firstInput = card.querySelector(".edit-input");
+
+    if (firstInput) {
+      firstInput.focus();
+
+      const length = firstInput.value.length;
+
+      firstInput.setSelectionRange(length, length);
+    }
+  }
+
+  /* =========================================================
+   CANCEL PRODUCT EDIT
+   ========================================================= */
+
+  function cancelProductEdit(id) {
+    const card = document.getElementById("product-row-" + id);
+
+    if (!card) {
+      return;
+    }
+
+    const inputs = card.querySelectorAll(".edit-input");
+
+    inputs.forEach(function (input) {
+      input.value = input.defaultValue;
+    });
+
+    card.classList.remove("edit-mode");
+  }
+
+  /* =========================================================
+   OPEN DELETE / ARCHIVE MODAL
+   ========================================================= */
+
+  function openProductDeleteModal(id, name) {
+    const modal = document.getElementById("productDeleteModal");
+
+    const deleteForm = document.getElementById("productDeleteForm");
+
+    const message = document.getElementById("productDeleteMessage");
+
+    deleteForm.action = "/products/delete/" + id;
+
+    message.textContent =
+      'Are you sure you want to delete/archive "' + name + '"?';
+
+    modal.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+  }
+
+  /* =========================================================
+   CLOSE DELETE MODAL
+   ========================================================= */
+
+  function closeProductDeleteModal() {
+    const modal = document.getElementById("productDeleteModal");
+
+    modal.classList.remove("active");
+
+    document.body.style.overflow = "";
+  }
+
+  /* =========================================================
+   CLICK OUTSIDE MODAL
+   ========================================================= */
+
+  document
+    .getElementById("productDeleteModal")
+    .addEventListener("click", function (event) {
+      if (event.target === this) {
+        closeProductDeleteModal();
+      }
+    });
+
+  /* =========================================================
+   ESCAPE KEY
+   ========================================================= */
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      const modal = document.getElementById("productDeleteModal");
+
+      if (modal.classList.contains("active")) {
+        closeProductDeleteModal();
+      }
+    }
+  });
+</script>
+
+{% endblock %}

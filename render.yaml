@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: bhumi-ice-cream
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: BUSINESS_TIMEZONE
+        value: Asia/Kolkata
+      - key: APP_ENV
+        value: production
