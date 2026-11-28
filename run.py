@@ -1,6 +1,10 @@
 
 import os
 import logging
+import socket
+import threading
+import time
+import webbrowser
 from pathlib import Path
 from datetime import timedelta
 
@@ -74,6 +78,19 @@ create_tables()
 register_routes(app)
 
 
+def _open_browser_when_ready(port: int) -> None:
+    """Wait briefly until the local HTTP port is accepting connections, then open the app."""
+    url = f"http://127.0.0.1:{port}"
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                webbrowser.open(url)
+                return
+        except OSError:
+            time.sleep(0.15)
+
+
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,
@@ -95,6 +112,15 @@ if __name__ == "__main__":
     print(f"Secret configured: {bool(os.getenv('SECRET_KEY'))}", flush=True)
     print(f"Open: http://127.0.0.1:{PORT}", flush=True)
     print("=" * 55 + "\n", flush=True)
+
+    should_auto_open = (
+        APP_ENV != "production"
+        and not os.getenv("RENDER")
+        and not os.getenv("CI")
+        and os.getenv("AUTO_OPEN_BROWSER", "true").strip().lower() not in ("0", "false", "no")
+    )
+    if should_auto_open:
+        threading.Thread(target=_open_browser_when_ready, args=(PORT,), daemon=True).start()
 
     from waitress import serve
     serve(app, host="0.0.0.0", port=PORT)

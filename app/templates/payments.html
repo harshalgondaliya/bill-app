@@ -1,1 +1,182 @@
-{% extends 'base.html' %}{% block content %}<style>.ledger{display:grid;grid-template-columns:320px 1fr;gap:18px}.ledger-card{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:20px}.ledger-card label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}.ledger-card input,.ledger-card select{width:100%;padding:11px;border:1px solid #dfe5e8;border-radius:10px;font:inherit}.ledger-card button{background:#176b58;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;margin-top:16px;width:100%}.ledger-table{width:100%;border-collapse:collapse}.ledger-table th,.ledger-table td{padding:11px;border-bottom:1px solid #edf0f2;text-align:left;font-size:13px}.ledger-table th{font-size:11px;color:#667085;text-transform:uppercase}@media(max-width:850px){.ledger{grid-template-columns:1fr}.table-scroll{overflow:auto}.ledger-table{min-width:650px}}</style><h1>Distributor payments</h1><p class="muted-small">Record payments received from distributors and review the payment ledger.</p><div class="ledger"><section class="ledger-card"><h3>Record payment</h3><form method="post" action="{{ url_for('add_payment') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Distributor</label><select name="distributor_id" required><option value="">Select distributor</option>{% for d in distributors %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select><label>Payment date</label><input type="date" name="payment_date" value="{{ now or '' }}" required><label>Amount (₹)</label><input type="number" name="amount" min="0.01" step="0.01" required><label>Payment method</label><select name="payment_method"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option></select><label>Reference</label><input name="reference"><label>Notes</label><input name="notes"><button type="submit">Save payment</button></form></section><section class="ledger-card"><h3>Payment history</h3><div class="table-scroll"><table class="ledger-table"><thead><tr><th>Date</th><th>Distributor</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>{% for p in payments %}<tr><td>{{ p.payment_date|date_ind }}</td><td>{{ p.distributor_name }}</td><td>₹{{ '%.2f'|format(p.amount) }}</td><td>{{ p.payment_method or '—' }}</td><td>{{ p.reference or '—' }}</td></tr>{% else %}<tr><td colspan="5">No payments recorded.</td></tr>{% endfor %}</tbody></table></div></section></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<style>
+.ledger-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.ledger-hero {
+  margin-bottom: 20px;
+  padding: 24px 28px;
+  border-radius: var(--radius-xl, 16px);
+  border: 1px solid var(--border-default, #E2E8F0);
+  border-top: 3px solid var(--brand-emerald, #047857);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 65%, #ECFDF5 100%);
+  box-shadow: var(--shadow-sm);
+}
+.ledger-hero h1 {
+  margin: 4px 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-heading, #101C30);
+  letter-spacing: -0.03em;
+}
+.ledger-hero p {
+  margin: 0;
+  color: var(--text-secondary, #526174);
+  font-size: 14px;
+}
+.ledger {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ledger-card {
+  background: var(--surface-primary, #FFFFFF);
+  border: 1px solid var(--border-default, #E2E8F0);
+  border-radius: var(--radius-lg, 12px);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.ledger-card h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-heading, #101C30);
+}
+.ledger-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-heading, #101C30);
+  margin: 12px 0 0;
+}
+.ledger-card button {
+  margin-top: 18px;
+  width: 100%;
+}
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ledger-table th,
+.ledger-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-default, #E2E8F0);
+  text-align: left;
+  font-size: 13.5px;
+}
+.ledger-table th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary, #526174);
+  background: var(--surface-secondary, #F8FAFC);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ledger-table td:nth-child(3) {
+  font-weight: 700;
+  color: var(--finance-profit, #047857);
+  font-variant-numeric: tabular-nums;
+}
+.ledger-table tbody tr:hover {
+  background: var(--surface-hover, #EEF2F6);
+}
+.ledger-table tbody tr:last-child td {
+  border-bottom: none;
+}
+@media (max-width: 850px) {
+  .ledger {
+    grid-template-columns: 1fr;
+  }
+  .ledger-hero {
+    padding: 18px;
+  }
+  .ledger-hero h1 {
+    font-size: 22px;
+  }
+  .ledger-table {
+    min-width: 620px;
+  }
+}
+</style>
+
+<div class="ledger-page">
+  <section class="ledger-hero">
+    <span class="section-kicker">FINANCIAL LEDGER</span>
+    <h1>Distributor payments</h1>
+    <p class="muted-small">Record payments received from distributors and review the payment ledger.</p>
+  </section>
+
+  <div class="ledger">
+    <section class="ledger-card">
+      <h3>Record payment</h3>
+      <form method="post" action="{{ url_for('add_payment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Distributor</label>
+        <select name="distributor_id" required>
+          <option value="">Select distributor</option>
+          {% for d in distributors %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+        <label>Payment date</label>
+        <input type="date" name="payment_date" value="{{ now or '' }}" required>
+        <label>Amount (₹)</label>
+        <input type="number" name="amount" min="0.01" step="0.01" required>
+        <label>Payment method</label>
+        <select name="payment_method">
+          <option>Cash</option>
+          <option>UPI</option>
+          <option>Bank Transfer</option>
+          <option>Cheque</option>
+        </select>
+        <label>Reference</label>
+        <input name="reference">
+        <label>Notes</label>
+        <input name="notes">
+        <button type="submit" class="btn primary">Save payment</button>
+      </form>
+    </section>
+
+    <section class="ledger-card">
+      <h3>Payment history</h3>
+      <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Distributor</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>{{ p.payment_date|date_ind }}</td>
+              <td>{{ p.distributor_name }}</td>
+              <td>₹{{ '%.2f'|format(p.amount) }}</td>
+              <td>{{ p.payment_method or '—' }}</td>
+              <td>{{ p.reference or '—' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="empty">No payments recorded.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -107,6 +107,7 @@ def _create_sqlite_tables(con):
         id INTEGER PRIMARY KEY AUTOINCREMENT, bill_number TEXT NOT NULL UNIQUE,
         distributor_id INTEGER NOT NULL, bill_date TEXT NOT NULL, notes TEXT,
         online_payment REAL NOT NULL DEFAULT 0, payment_method TEXT, payment_reference TEXT,
+        distributor_percent REAL NOT NULL DEFAULT 40,
         distributor_share REAL NOT NULL DEFAULT 0, our_share REAL NOT NULL DEFAULT 0,
         final_amount REAL NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT, FOREIGN KEY(distributor_id) REFERENCES distributors(id))""")
@@ -128,7 +129,7 @@ def _create_sqlite_tables(con):
     migrations = {
         "products": [("hsn_code", "TEXT"), ("unit", "TEXT NOT NULL DEFAULT 'PCS'"), ("active", "INTEGER NOT NULL DEFAULT 1")],
         "distributors": [("aadhaar", "TEXT"), ("gstin", "TEXT"), ("state", "TEXT"), ("state_code", "TEXT"), ("opening_balance", "REAL NOT NULL DEFAULT 0"), ("active", "INTEGER NOT NULL DEFAULT 1")],
-        "bills": [("notes", "TEXT"), ("online_payment", "REAL NOT NULL DEFAULT 0"), ("payment_method", "TEXT"), ("payment_reference", "TEXT"), ("distributor_share", "REAL NOT NULL DEFAULT 0"), ("our_share", "REAL NOT NULL DEFAULT 0"), ("final_amount", "REAL NOT NULL DEFAULT 0"), ("created_at", "TEXT"), ("updated_at", "TEXT")],
+        "bills": [("notes", "TEXT"), ("online_payment", "REAL NOT NULL DEFAULT 0"), ("payment_method", "TEXT"), ("payment_reference", "TEXT"), ("distributor_percent", "REAL NOT NULL DEFAULT 40"), ("distributor_share", "REAL NOT NULL DEFAULT 0"), ("our_share", "REAL NOT NULL DEFAULT 0"), ("final_amount", "REAL NOT NULL DEFAULT 0"), ("created_at", "TEXT"), ("updated_at", "TEXT")],
         "bill_items": [("item_type", "TEXT NOT NULL DEFAULT 'outgoing'")],
     }
     for table, columns in migrations.items():
@@ -137,52 +138,6 @@ def _create_sqlite_tables(con):
             if name not in existing:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
     con.execute("INSERT OR IGNORE INTO settings(id,business_name) VALUES(1,'Bhumi Ice-Cream')")
-    _create_auth_tables_sqlite(con)
-
-
-def _create_auth_tables_sqlite(con):
-    con.execute("""CREATE TABLE IF NOT EXISTS roles(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT)""")
-    con.execute("""CREATE TABLE IF NOT EXISTS users(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE,
-        display_name TEXT NOT NULL, password_hash TEXT NOT NULL,
-        role TEXT NOT NULL CHECK(role IN ('owner','staff','distributor')),
-        distributor_id INTEGER UNIQUE, active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY(distributor_id) REFERENCES distributors(id))""")
-    con.execute("""CREATE TABLE IF NOT EXISTS user_permissions(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
-        module_name TEXT NOT NULL, can_view INTEGER NOT NULL DEFAULT 0,
-        UNIQUE(user_id,module_name), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)""")
-    con.execute("""CREATE TABLE IF NOT EXISTS audit_logs(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, action TEXT NOT NULL,
-        endpoint TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        target_type TEXT, target_id TEXT, details TEXT, ip_address TEXT,
-        user_agent TEXT, status_code INTEGER, request_id TEXT,
-        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL)""")
-    # Additive migrations preserve every existing account and audit record.
-    for name, definition in [
-        ("session_version", "INTEGER NOT NULL DEFAULT 1"),
-        ("must_change_password", "INTEGER NOT NULL DEFAULT 0"),
-        ("last_login_at", "TEXT"),
-    ]:
-        user_cols = {r["name"] for r in con.execute("PRAGMA table_info(users)").fetchall()}
-        if name not in user_cols:
-            con.execute(f"ALTER TABLE users ADD COLUMN {name} {definition}")
-    audit_cols = {r["name"] for r in con.execute("PRAGMA table_info(audit_logs)").fetchall()}
-    for name, definition in [
-        ("target_type", "TEXT"), ("target_id", "TEXT"), ("details", "TEXT"),
-        ("ip_address", "TEXT"), ("user_agent", "TEXT"),
-        ("status_code", "INTEGER"), ("request_id", "TEXT"),
-    ]:
-        if name not in audit_cols:
-            con.execute(f"ALTER TABLE audit_logs ADD COLUMN {name} {definition}")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_logs(user_id,created_at)")
-    con.execute("""CREATE TABLE IF NOT EXISTS login_attempts(
-        username TEXT PRIMARY KEY, failed_count INTEGER NOT NULL DEFAULT 0, locked_until TEXT)""")
-    for name, desc in [("owner", "Full business administration"), ("staff", "View-only staff access"), ("distributor", "Own account activity only")]:
-        con.execute("INSERT OR IGNORE INTO roles(name,description) VALUES(?,?)", (name, desc))
 
 
 def _create_postgres_tables(con):
@@ -190,36 +145,15 @@ def _create_postgres_tables(con):
         "CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), business_name TEXT NOT NULL DEFAULT 'Bhumi Ice-Cream', factory_name TEXT, address TEXT, phone TEXT, email TEXT, gstin TEXT, state TEXT, state_code TEXT, place_of_supply TEXT, logo_path TEXT)",
         "CREATE TABLE IF NOT EXISTS products(id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, price DOUBLE PRECISION NOT NULL, hsn_code TEXT, unit TEXT NOT NULL DEFAULT 'PCS', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
         "CREATE TABLE IF NOT EXISTS distributors(id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT, address TEXT, aadhaar TEXT, gstin TEXT, state TEXT, state_code TEXT, opening_balance DOUBLE PRECISION NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-        "CREATE TABLE IF NOT EXISTS bills(id BIGSERIAL PRIMARY KEY, bill_number TEXT NOT NULL UNIQUE, distributor_id BIGINT NOT NULL REFERENCES distributors(id), bill_date TEXT NOT NULL, notes TEXT, online_payment DOUBLE PRECISION NOT NULL DEFAULT 0, payment_method TEXT, payment_reference TEXT, distributor_share DOUBLE PRECISION NOT NULL DEFAULT 0, our_share DOUBLE PRECISION NOT NULL DEFAULT 0, final_amount DOUBLE PRECISION NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT)",
+        "CREATE TABLE IF NOT EXISTS bills(id BIGSERIAL PRIMARY KEY, bill_number TEXT NOT NULL UNIQUE, distributor_id BIGINT NOT NULL REFERENCES distributors(id), bill_date TEXT NOT NULL, notes TEXT, online_payment DOUBLE PRECISION NOT NULL DEFAULT 0, payment_method TEXT, payment_reference TEXT, distributor_percent DOUBLE PRECISION NOT NULL DEFAULT 40, distributor_share DOUBLE PRECISION NOT NULL DEFAULT 0, our_share DOUBLE PRECISION NOT NULL DEFAULT 0, final_amount DOUBLE PRECISION NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT)",
         "CREATE TABLE IF NOT EXISTS bill_items(id BIGSERIAL PRIMARY KEY, bill_id BIGINT NOT NULL REFERENCES bills(id), product_id BIGINT NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL, rate DOUBLE PRECISION NOT NULL, amount DOUBLE PRECISION NOT NULL, item_type TEXT NOT NULL DEFAULT 'outgoing')",
         "CREATE TABLE IF NOT EXISTS payments(id BIGSERIAL PRIMARY KEY, distributor_id BIGINT NOT NULL REFERENCES distributors(id), payment_date TEXT NOT NULL, amount DOUBLE PRECISION NOT NULL, payment_method TEXT, reference TEXT, notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
         "CREATE TABLE IF NOT EXISTS expenses(id BIGSERIAL PRIMARY KEY, expense_date TEXT NOT NULL, category TEXT NOT NULL, description TEXT, amount DOUBLE PRECISION NOT NULL, payment_method TEXT, reference TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-        "CREATE TABLE IF NOT EXISTS roles(id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE, description TEXT)",
-        "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('owner','staff','distributor')), distributor_id BIGINT UNIQUE REFERENCES distributors(id), active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-        "CREATE TABLE IF NOT EXISTS user_permissions(id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, module_name TEXT NOT NULL, can_view INTEGER NOT NULL DEFAULT 0, UNIQUE(user_id,module_name))",
-        "CREATE TABLE IF NOT EXISTS audit_logs(id BIGSERIAL PRIMARY KEY, user_id BIGINT REFERENCES users(id) ON DELETE SET NULL, action TEXT NOT NULL, endpoint TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, target_type TEXT, target_id TEXT, details TEXT, ip_address TEXT, user_agent TEXT, status_code INTEGER, request_id TEXT)",
-        "CREATE TABLE IF NOT EXISTS login_attempts(username TEXT PRIMARY KEY, failed_count INTEGER NOT NULL DEFAULT 0, locked_until TEXT)",
     ]
     for sql in statements:
         con.execute(sql)
-    for sql in [
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password INTEGER NOT NULL DEFAULT 0",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS target_type TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS target_id TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS details TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS user_agent TEXT",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS status_code INTEGER",
-        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS request_id TEXT",
-        "CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at)",
-        "CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_logs(user_id,created_at)",
-    ]:
-        con.execute(sql)
+    con.execute("ALTER TABLE bills ADD COLUMN IF NOT EXISTS distributor_percent DOUBLE PRECISION NOT NULL DEFAULT 40")
     con.execute("INSERT INTO settings(id,business_name) VALUES(1,'Bhumi Ice-Cream') ON CONFLICT(id) DO NOTHING")
-    for name, desc in [("owner", "Full business administration"), ("staff", "View-only staff access"), ("distributor", "Own account activity only")]:
-        con.execute("INSERT INTO roles(name,description) VALUES(?,?) ON CONFLICT(name) DO NOTHING", (name, desc))
 
 
 def create_tables():

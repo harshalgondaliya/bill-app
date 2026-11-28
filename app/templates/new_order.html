@@ -5,9 +5,8 @@
 {% block content %}
 
 <style>
-    
 /* =========================================================
-   PREMIUM PRODUCT & DISTRIBUTOR DROPDOWN STYLING
+   ARCTIC EMERALD — PRODUCT & DISTRIBUTOR DROPDOWN STYLING
    ========================================================= */
 
 select[name="distributor_id"],
@@ -17,36 +16,32 @@ select[name="distributor_id"],
     -moz-appearance: none;
 
     width: 100%;
-    min-height: 52px;
-    padding: 0.9rem 3rem 0.9rem 1.1rem;
+    min-height: 44px;
+    padding: 10px 40px 10px 12px;
 
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: 0.01em;
 
-    color: #172554;
-    background-color: #ffffff;
+    color: var(--text-heading, #101C30);
+    background-color: var(--surface-primary, #FFFFFF);
 
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%233b82f6' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m7 10 5 5 5-5' /%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23047857' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m7 10 5 5 5-5' /%3E%3C/svg%3E");
 
     background-repeat: no-repeat;
-    background-position: right 1rem center;
-    background-size: 1.35rem;
+    background-position: right 12px center;
+    background-size: 18px;
 
-    border: 1.5px solid #dbe3ef;
-    border-radius: 12px;
+    border: 1px solid var(--border-strong, #CBD5E1);
+    border-radius: var(--radius-md, 8px);
 
-    box-shadow:
-        0 2px 4px rgba(15, 23, 42, 0.03),
-        0 1px 2px rgba(15, 23, 42, 0.02);
+    box-shadow: var(--shadow-xs, 0 1px 2px rgba(16,28,48,0.04));
 
     transition:
-        border-color 0.22s ease,
-        box-shadow 0.22s ease,
-        background-color 0.22s ease,
-        transform 0.22s ease;
+        border-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+        box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease),
+        background-color var(--duration-fast, 120ms) var(--ease-standard, ease);
 
     cursor: pointer;
 }
@@ -55,65 +50,42 @@ select[name="distributor_id"],
     display: flex;
     justify-content: flex-end;
     width: 100%;
+    margin-top: 4px;
 }
-
-/* Subtle premium hover effect */
 
 select[name="distributor_id"]:hover,
 .product-select-wrap select:hover {
-    border-color: #93b4f8;
-    background-color: #f8faff;
-
-    box-shadow:
-        0 4px 10px rgba(37, 99, 235, 0.07),
-        0 1px 3px rgba(15, 23, 42, 0.04);
+    border-color: var(--border-interactive, #8796A8);
+    background-color: var(--surface-secondary, #F8FAFC);
 }
-
-/* Elegant blue focus ring */
 
 select[name="distributor_id"]:focus,
 .product-select-wrap select:focus {
-    outline: none;
-
-    border-color: #3b82f6;
-    background-color: #ffffff;
-
-    box-shadow:
-        0 0 0 4px rgba(59, 130, 246, 0.12),
-        0 4px 12px rgba(37, 99, 235, 0.08);
+    outline: 2px solid var(--focus-border, #047857);
+    outline-offset: 1px;
+    border-color: var(--focus-border, #047857);
+    background-color: var(--surface-primary, #FFFFFF);
+    box-shadow: 0 0 0 4px var(--focus-ring, rgba(4, 120, 87, 0.20));
 }
-
-/* Clear keyboard accessibility */
-
-select[name="distributor_id"]:focus-visible,
-.product-select-wrap select:focus-visible {
-    outline: 2px solid #60a5fa;
-    outline-offset: 3px;
-}
-
-/* Better option readability
-   Note: native option styling varies by browser. */
 
 select[name="distributor_id"] option,
 .product-select-wrap select option {
-    padding: 12px 14px;
-
+    padding: 10px 12px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
-
-    color: #1e293b;
-    background-color: #ffffff;
+    color: var(--text-primary, #172033);
+    background-color: var(--surface-primary, #FFFFFF);
 }
-
-/* Disabled or placeholder options */
 
 select[name="distributor_id"] option[value=""],
 .product-select-wrap select option[value=""] {
-    color: #94a3b8;
+    color: var(--text-muted, #64748B);
 }
 
-/* Respect users who prefer reduced motion */
+.product-panel:not(.return-panel) {
+    border-top: 3px solid var(--brand-emerald, #047857);
+}
 
 @media (prefers-reduced-motion: reduce) {
     select[name="distributor_id"],
@@ -121,7 +93,6 @@ select[name="distributor_id"] option[value=""],
         transition: none;
     }
 }
-
 </style>
 
 
@@ -208,6 +179,31 @@ select[name="distributor_id"] option[value=""],
 
 
             <!-- =================================================
+                 DISTRIBUTOR PERCENTAGE
+                 ================================================= -->
+
+            <label>
+
+                Distributor Share (%)
+
+                <span class="muted">
+                    default 40%
+                </span>
+
+                <div class="money-input order-money">
+
+                    <span>
+                        %
+                    </span>
+
+                    <input name="distributor_percent" id="distributorPercent" type="number" min="0" max="100" step="any" value="40" inputmode="decimal" autocomplete="off" required />
+
+                </div>
+
+            </label>
+
+
+            <!-- =================================================
                  ONLINE PAYMENT
                  ================================================= -->
 
@@ -236,7 +232,7 @@ select[name="distributor_id"] option[value=""],
                  CASH DUE INFORMATION
                  ================================================= -->
 
-            <div class="order-info-tile">
+            <div class="order-info-tile wide" style="margin-top: 2px;">
 
                 <span class="tile-icon">
                     ₹
@@ -248,7 +244,7 @@ select[name="distributor_id"] option[value=""],
                         Cash due
                     </b>
 
-                    <small>
+                    <small id="cashDueNote">
                         Calculated automatically after the 60%
                         business share.
                     </small>
@@ -913,6 +909,52 @@ select[name="distributor_id"] option[value=""],
 
             }
         );
+
+
+    /* =========================================================
+       DYNAMIC BUSINESS SHARE NOTE FROM DISTRIBUTOR %
+       ========================================================= */
+
+    const distributorPercentInput =
+        document.getElementById('distributorPercent');
+
+    const cashDueNote =
+        document.getElementById('cashDueNote');
+
+
+    function updateCashDueNote() {
+
+        if (!distributorPercentInput || !cashDueNote) {
+            return;
+        }
+
+        const raw = distributorPercentInput.value.trim();
+        const distPct = raw === '' ? 40 : Number(raw);
+
+        if (!Number.isFinite(distPct) || distPct < 0 || distPct > 100) {
+            cashDueNote.textContent =
+                'Enter a distributor percentage between 0 and 100.';
+            return;
+        }
+
+        const ourPct = +(100 - distPct).toFixed(2);
+
+        cashDueNote.textContent =
+            `Calculated automatically after the ${ourPct}% business share.`;
+
+    }
+
+
+    if (distributorPercentInput) {
+
+        distributorPercentInput.addEventListener(
+            'input',
+            updateCashDueNote
+        );
+
+        updateCashDueNote();
+
+    }
 
 
     /* =========================================================

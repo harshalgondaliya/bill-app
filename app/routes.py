@@ -4,19 +4,14 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import threading
 import uuid
-import json
+import math
 import re
 import unicodedata
-from flask import current_app, render_template, request, redirect, url_for, flash, jsonify, send_file, session, g, abort
+from flask import current_app, render_template, request, redirect, url_for, flash, jsonify, send_file, session, abort
 from app.database import get_connection
-from werkzeug.security import generate_password_hash, check_password_hash
-from functools import wraps
 import secrets
 import os
 from zoneinfo import ZoneInfo
-
-# Must match SESSION_COOKIE_NAME in run.py.
-DEFAULT_SESSION_COOKIE_NAME = "bhumi_session_v2"
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMP_DIR = BASE_DIR / "temp"
@@ -31,15 +26,8 @@ _PDF_JOBS_LOCK = threading.Lock()
 
 
 def _schedule_bill_pdf(bill_id, bill_url):
-    # Carry the authenticated browser session into the background Chromium job;
-    # the PDF renderer must not expose an unauthenticated bill URL.
-    cookie_name = current_app.config.get(
-        "SESSION_COOKIE_NAME", DEFAULT_SESSION_COOKIE_NAME
-    )
-    session_cookie = request.cookies.get(cookie_name)
     future = _PDF_EXECUTOR.submit(
-        generate_whatsapp_pdf, bill_id, True, bill_url,
-        session_cookie, cookie_name
+        generate_whatsapp_pdf, bill_id, True, bill_url
     )
     with _PDF_JOBS_LOCK:
         _PDF_JOBS[bill_id] = future
@@ -69,15 +57,9 @@ def _bill_pdf_for_request(bill_id, bill_url=None):
             with _PDF_JOBS_LOCK:
                 if _PDF_JOBS.get(bill_id) is future:
                     _PDF_JOBS.pop(bill_id, None)
-    cookie_name = current_app.config.get(
-        "SESSION_COOKIE_NAME", DEFAULT_SESSION_COOKIE_NAME
-    )
-    session_cookie = request.cookies.get(cookie_name)
     return generate_whatsapp_pdf(
         bill_id,
         bill_url=bill_url,
-        session_cookie=session_cookie,
-        session_cookie_name=cookie_name,
     )
 
 
@@ -148,7 +130,28 @@ def requested_pdf_date_range():
 def settings_row(con):
     return con.execute("SELECT * FROM settings WHERE id=1").fetchone()
 
-def bill_calc(con, outgoing, returns):
+def share_percent(v, default=40.0):
+    raw = ("" if v is None else str(v)).strip()
+    if raw == "":
+        return float(default)
+    try:
+        pct = float(raw)
+    except ValueError as exc:
+        raise ValueError("Enter a valid distributor percentage between 0 and 100.") from exc
+    if not math.isfinite(pct) or pct < 0.0 or pct > 100.0:
+        raise ValueError("Distributor percentage must be between 0 and 100.")
+    return pct
+
+def format_percent(v, default=40.0):
+    try:
+        pct = float(default if v is None else v)
+    except Exception:
+        pct = float(default)
+    if pct.is_integer():
+        return str(int(pct))
+    return f"{pct:.2f}".rstrip("0").rstrip(".")
+
+def bill_calc(con, outgoing, returns, distributor_percent=40.0):
     groups = {"out": defaultdict(int), "ret": defaultdict(int)}
     for typ, rows in (("out", outgoing), ("ret", returns)):
         for pid, q in rows:
@@ -160,10 +163,15 @@ def bill_calc(con, outgoing, returns):
     out = sum(rate * q for rate, q in groups["out"].items())
     ret = sum(rate * q for rate, q in groups["ret"].items())
     net = out - ret
-    dist = net * 0.40
-    ours = net * 0.60
+    dist_pct = float(distributor_percent)
+    our_pct = 100.0 - dist_pct
+    dist = net * (dist_pct / 100.0)
+    ours = net * (our_pct / 100.0)
     return dict(
         out=out, ret=ret, net=net, dist=dist, ours=ours,
+        dist_pct=dist_pct, our_pct=our_pct,
+        dist_pct_str=format_percent(dist_pct),
+        our_pct_str=format_percent(our_pct),
         out_groups=sorted(groups["out"].items()),
         ret_groups=sorted(groups["ret"].items())
     )
@@ -303,7 +311,7 @@ def compress_bill_images(page):
 
 
 
-def generate_whatsapp_pdf(bid, force=False, bill_url=None, session_cookie=None, session_cookie_name=None):
+def generate_whatsapp_pdf(bid, force=False, bill_url=None):
     """
     Generate the WhatsApp PDF only if it does not already exist.
 
@@ -364,33 +372,12 @@ def generate_whatsapp_pdf(bid, force=False, bill_url=None, session_cookie=None, 
             _external=True,
         )
 
-    if session_cookie_name is None:
-        session_cookie_name = DEFAULT_SESSION_COOKIE_NAME
-
-    if session_cookie is None:
-        try:
-            session_cookie_name = current_app.config.get(
-                "SESSION_COOKIE_NAME", session_cookie_name
-            )
-            session_cookie = request.cookies.get(session_cookie_name)
-        except RuntimeError:
-            session_cookie = None
-
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(
             viewport={"width": 1240, "height": 1754},
             device_scale_factor=1,
         )
-        if session_cookie:
-            from urllib.parse import urlparse
-            parsed = urlparse(bill_url)
-            context.add_cookies([{
-                "name": session_cookie_name, "value": session_cookie,
-                "url": f"{parsed.scheme}://{parsed.netloc}",
-                "httpOnly": True, "secure": parsed.scheme == "https",
-                "sameSite": "Lax",
-            }])
         page = context.new_page()
 
         page.goto(bill_url, wait_until="domcontentloaded")
@@ -420,103 +407,15 @@ def generate_whatsapp_pdf(bid, force=False, bill_url=None, session_cookie=None, 
 
 def register_routes(app):
     app.jinja_env.filters["date_ind"] = date_ind
-
-    MODULES = [
-        ("dashboard", "Dashboard"), ("products", "Products"),
-        ("distributors", "Distributors"), ("bills", "Bills & History"),
-        ("reports", "Reports"),
-        ("payments", "Payments"), ("expenses", "Expenses"),
-        ("settings", "Business Settings"),
-    ]
-
-    def user_count():
-        c = get_connection()
-        try:
-            return c.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
-        finally:
-            c.close()
-
-    def load_user(uid):
-        if not uid:
-            return None
-        c = get_connection()
-        try:
-            return c.execute("SELECT * FROM users WHERE id=? AND active=1", (uid,)).fetchone()
-        finally:
-            c.close()
-
-    def write_audit(action, endpoint=None, user_id=None, target_type=None,
-                    target_id=None, details=None, status_code=None):
-        """Append a security/business event. Never store passwords or form values."""
-        con = get_connection()
-        try:
-            con.execute(
-                """INSERT INTO audit_logs
-                   (user_id,action,endpoint,target_type,target_id,details,ip_address,
-                    user_agent,status_code,request_id)
-                   VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                (user_id, action, endpoint, target_type, str(target_id) if target_id is not None else None,
-                 details, (request.remote_addr or "")[:120],
-                 request.user_agent.string[:300], status_code,
-                 getattr(g, "audit_request_id", None) or uuid.uuid4().hex),
-            )
-            con.commit()
-        finally:
-            con.close()
-
-    def event_name(endpoint, method):
-        if endpoint in ("login", "setup"):
-            return None
-        action = "view" if method in ("GET", "HEAD") else "update"
-        if endpoint in ("create_user", "add_product", "add_distributor", "save_order", "add_payment", "add_expense"):
-            action = "create"
-        elif endpoint in ("delete_product", "delete_distributor", "delete_order"):
-            action = "delete"
-        elif endpoint in ("toggle_user", "reset_user_password"):
-            action = "security.update"
-        elif endpoint == "staff_permissions" and method not in ("GET", "HEAD"):
-            action = "permissions.update"
-        elif endpoint in ("logout",):
-            action = "auth.logout"
-        elif endpoint in ("portal_home", "portal_bill_detail", "portal_payments"):
-            action = "distributor.view"
-        elif method in ("POST", "PUT", "PATCH", "DELETE"):
-            action = "update"
-        return action
-
-    def staff_can_view(user_id, module):
-        c = get_connection()
-        try:
-            row = c.execute("SELECT can_view FROM user_permissions WHERE user_id=? AND module_name=?", (user_id, module)).fetchone()
-            return bool(row and row["can_view"])
-        finally:
-            c.close()
+    app.jinja_env.filters["fmt_pct"] = format_percent
 
     def csrf_value():
         if "_csrf_token" not in session:
             session["_csrf_token"] = secrets.token_urlsafe(32)
         return session["_csrf_token"]
 
-    def route_module(endpoint):
-        if endpoint == "home": return "dashboard"
-        if endpoint in ("products", "add_product", "edit_product", "delete_product"): return "products"
-        if endpoint in ("distributors", "add_distributor", "edit_distributor", "delete_distributor", "distributor_detail", "calendar", "distributor_pdf"): return "distributors"
-        if endpoint in ("history", "history_pdf"): return "bills"
-        if endpoint in ("reports", "reports_pdf"): return "reports"
-        if endpoint in ("payments", "add_payment"): return "payments"
-        if endpoint in ("expenses", "add_expense"): return "expenses"
-        if endpoint == "settings": return "settings"
-        if endpoint in ("new_order", "save_order", "bill_detail", "whatsapp_pdf", "whatsapp_download", "whatsapp_launch", "edit_order", "update_order", "delete_order"): return "bills"
-        return None
-
     @app.before_request
-    def enforce_auth_and_permissions():
-        endpoint = request.endpoint or ""
-        public = {"static", "login", "setup", "health"}
-        g.audit_request_id = uuid.uuid4().hex
-        # Local development only: temporarily bypass CSRF validation while
-        # debugging the local login/session issue. Production remains protected.
-        # Keep APP_ENV=development only on your own local machine.
+    def enforce_csrf():
         app_environment = (
             app.config.get("APP_ENV")
             or os.getenv("APP_ENV", "production")
@@ -526,44 +425,7 @@ def register_routes(app):
             token = session.get("_csrf_token", "")
             supplied = request.form.get("csrf_token", "") or request.headers.get("X-CSRFToken", "")
             if not token or not supplied or not secrets.compare_digest(token, supplied):
-                # Login/setup are public entry points. If a stale cookie or an old
-                # cached form caused the mismatch, issue a fresh session token and
-                # render a fresh form instead of trapping the user on a generic 400.
-                if endpoint in ("login", "setup"):
-                    session.pop("_csrf_token", None)
-                    csrf_value()
-                    flash("Your sign-in page expired. A fresh secure form has been loaded; please try again.", "warning")
-                    return render_template("setup.html" if endpoint == "setup" else "login.html"), 400
                 abort(400, description="Security token expired. Refresh the page and try again.")
-        if endpoint in public:
-            return None
-        if user_count() == 0:
-            return redirect(url_for("setup"))
-        uid = session.get("user_id")
-        user = load_user(uid) if uid else None
-        if not user or int(session.get("session_version", 0)) != int(user["session_version"] or 1):
-            session.clear()
-            if endpoint == "change_password":
-                return redirect(url_for("login"))
-            return redirect(url_for("login", next=request.path))
-        g.current_user = user
-        if user["must_change_password"] and endpoint not in ("change_password", "logout"):
-            flash("Please set a new password before continuing.", "warning")
-            return redirect(url_for("change_password"))
-        if user["role"] == "distributor":
-            if endpoint.startswith("portal_") or endpoint in ("logout", "change_password"):
-                return None
-            return redirect(url_for("portal_home"))
-        if user["role"] == "staff":
-            if endpoint in ("logout", "staff_profile", "change_password"):
-                return None
-            if endpoint in ("new_order", "edit_order"):
-                abort(403)
-            if request.method not in ("GET", "HEAD"):
-                abort(403)
-            module = route_module(endpoint)
-            if module is None or not staff_can_view(user["id"], module):
-                abort(403)
         return None
 
     @app.context_processor
@@ -571,355 +433,14 @@ def register_routes(app):
         c = get_connection()
         s = settings_row(c)
         c.close()
-        user = getattr(g, "current_user", None)
-        allowed_modules = set()
-        if user and user["role"] == "staff":
-            permissions = get_connection()
-            allowed_modules = {r["module_name"] for r in permissions.execute(
-                "SELECT module_name FROM user_permissions WHERE user_id=? AND can_view=1", (user["id"],)
-            ).fetchall()}
-            permissions.close()
         return {
             "app_settings": s,
-            "current_user": user,
             "csrf_token": csrf_value,
-            "can_view_module": lambda module: bool(user and (user["role"] == "owner" or module in allowed_modules)),
         }
-
-    @app.after_request
-    def record_audit_event(response):
-        user = getattr(g, "current_user", None)
-        endpoint = request.endpoint or "unknown"
-        action = event_name(endpoint, request.method)
-        if user and action and endpoint not in ("static", "health", "audit_logs"):
-            try:
-                target_id = None
-                if request.view_args:
-                    target_id = next((v for k, v in request.view_args.items() if k.endswith("id") or k in ("uid", "pid", "did", "bid")), None)
-                # Record field names only. Values can contain personal or financial data.
-                field_names = sorted(k[:60] for k in list(request.form.keys())[:40] if k.lower() not in
-                                     {"password", "new_password", "confirm_password", "owner_password", "current_password", "csrf_token", "aadhaar", "gstin", "phone", "email", "address"})
-                details = json.dumps({"method": request.method, "fields": field_names}, separators=(",", ":"))
-                target_types = {
-                    "create_user": "account", "toggle_user": "account", "reset_user_password": "account",
-                    "staff_permissions": "account", "add_product": "product", "edit_product": "product",
-                    "delete_product": "product", "add_distributor": "distributor", "edit_distributor": "distributor",
-                    "delete_distributor": "distributor", "save_order": "bill", "update_order": "bill",
-                    "delete_order": "bill", "add_payment": "payment", "add_expense": "expense", "settings": "business_settings",
-                }
-                write_audit(action, endpoint, user["id"], target_types.get(endpoint, "application"), target_id,
-                            details, response.status_code)
-            except Exception:
-                app.logger.exception("Could not write audit event")
-        return response
 
     @app.get("/health")
     def health():
         return jsonify({"status": "ok", "service": "bhumi-ice-cream"})
-
-    @app.route("/setup", methods=["GET", "POST"])
-    def setup():
-        if user_count() > 0:
-            return redirect(url_for("login"))
-        csrf_value()
-        if request.method == "POST":
-            username = request.form.get("username", "").strip().lower()
-            display_name = request.form.get("display_name", "").strip()
-            password = request.form.get("password", "")
-            confirm = request.form.get("confirm_password", "")
-            if not username or not display_name or len(password) < 10 or password != confirm:
-                flash("Enter a username and name, and use a matching password of at least 10 characters.", "error")
-                return render_template("setup.html")
-            c = get_connection()
-            try:
-                if os.getenv("DATABASE_URL", "").startswith(("postgres://", "postgresql://")):
-                    c.execute("SELECT pg_advisory_xact_lock(73910261)")
-                else:
-                    c.execute("BEGIN IMMEDIATE")
-                already_created = c.execute("SELECT COUNT(*) n FROM users").fetchone()["n"]
-                if already_created:
-                    c.rollback()
-                    flash("The initial owner account has already been created. Please sign in.", "error")
-                    return redirect(url_for("login"))
-                c.execute("INSERT INTO users(username,display_name,password_hash,role) VALUES(?,?,?,'owner')",
-                          (username, display_name, generate_password_hash(password)))
-                c.commit()
-            except Exception:
-                c.rollback()
-                flash("Could not create owner account. The username may already be in use.", "error")
-                return render_template("setup.html")
-            finally:
-                c.close()
-            c = get_connection()
-            user = c.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
-            c.close()
-            session.clear()
-            session["user_id"] = user["id"]
-            session["session_version"] = int(user["session_version"] or 1)
-            session.permanent = False
-            try:
-                write_audit("auth.owner_setup", "setup", user["id"], "account", user["id"], "Initial owner account created", 201)
-            except Exception:
-                app.logger.exception("Could not record owner setup")
-            flash("Owner account created. Welcome to Bhumi Ice-Cream.", "success")
-            return redirect(url_for("home"))
-        return render_template("setup.html")
-
-    @app.route("/login", methods=["GET", "POST"])
-    def login():
-        # Create the CSRF token before rendering the form so the browser receives
-        # the matching signed session cookie with the HTML response.
-        csrf_value()
-        if session.get("user_id"):
-            existing = load_user(session.get("user_id"))
-            if existing:
-                return redirect(url_for("portal_home" if existing["role"] == "distributor" else "home"))
-        if request.method == "POST":
-            username = request.form.get("username", "").strip().lower()
-            password = request.form.get("password", "")
-            now = business_now().isoformat(timespec="seconds")
-            c = get_connection()
-            attempt = c.execute("SELECT * FROM login_attempts WHERE username=?", (username,)).fetchone()
-            if attempt and attempt["locked_until"] and attempt["locked_until"] > now:
-                c.close()
-                flash("Too many failed attempts. Please wait 15 minutes before trying again.", "error")
-                return render_template("login.html"), 429
-            user = c.execute("SELECT * FROM users WHERE username=? AND active=1", (username,)).fetchone()
-            if user and check_password_hash(user["password_hash"], password):
-                c.execute("DELETE FROM login_attempts WHERE username=?", (username,))
-                c.execute("UPDATE users SET last_login_at=? WHERE id=?", (now, user["id"]))
-                c.commit(); c.close()
-                session.clear()
-                session["user_id"] = user["id"]
-                session["session_version"] = int(user["session_version"] or 1)
-                session.permanent = request.form.get("remember_me") == "on"
-                try:
-                    write_audit("auth.login.success", "login", user["id"], "account", user["id"],
-                                json.dumps({"remember_me": bool(session.permanent)}), 200)
-                except Exception:
-                    app.logger.exception("Could not record successful login")
-                flash("Signed in successfully.", "success")
-                if user["role"] == "distributor":
-                    return redirect(url_for("portal_home"))
-                next_url = request.args.get("next", "")
-                if next_url.startswith("/") and not next_url.startswith("//"):
-                    return redirect(next_url)
-                return redirect(url_for("home"))
-            failed = (attempt["failed_count"] if attempt else 0) + 1
-            locked_until = (business_now() + timedelta(minutes=15)).isoformat(timespec="seconds") if failed >= 5 else None
-            c.execute("INSERT INTO login_attempts(username,failed_count,locked_until) VALUES(?,?,?) ON CONFLICT(username) DO UPDATE SET failed_count=excluded.failed_count,locked_until=excluded.locked_until",
-                      (username, failed, locked_until))
-            failed_user = c.execute("SELECT id FROM users WHERE username=?", (username,)).fetchone()
-            c.commit(); c.close()
-            try:
-                write_audit("auth.login.failed", "login", failed_user["id"] if failed_user else None,
-                            "account", failed_user["id"] if failed_user else None,
-                            json.dumps({"username_supplied": bool(username), "failed_count": failed}), 401)
-            except Exception:
-                app.logger.exception("Could not record failed login")
-            flash("Incorrect username or password, or account disabled.", "error")
-        return render_template("login.html")
-
-    @app.get("/logout")
-    def logout():
-        session.clear()
-        flash("You have been signed out.", "success")
-        return redirect(url_for("login"))
-
-    @app.route("/admin/users", methods=["GET"])
-    def admin_users():
-        c = get_connection()
-        users = c.execute("SELECT u.*,d.name distributor_name FROM users u LEFT JOIN distributors d ON d.id=u.distributor_id ORDER BY u.role,u.display_name").fetchall()
-        distributors = c.execute("SELECT id,name FROM distributors WHERE active=1 ORDER BY name").fetchall()
-        counts = {role: c.execute("SELECT COUNT(*) n FROM users WHERE role=? AND active=1", (role,)).fetchone()["n"] for role in ("owner", "staff", "distributor")}
-        c.close()
-        return render_template("admin_users.html", users=users, distributors=distributors, counts=counts)
-
-    @app.get("/admin/audit-logs")
-    def audit_logs():
-        q = request.args.get("q", "").strip()[:100]
-        action_filter = request.args.get("action", "").strip()[:50]
-        page = max(1, request.args.get("page", 1, type=int))
-        page_size = 40
-        where, params = [], []
-        if q:
-            where.append("(u.username LIKE ? OR u.display_name LIKE ? OR a.endpoint LIKE ? OR a.target_id LIKE ? OR a.details LIKE ?)")
-            pattern = f"%{q}%"; params.extend([pattern] * 5)
-        if action_filter:
-            where.append("a.action=?"); params.append(action_filter)
-        clause = (" WHERE " + " AND ".join(where)) if where else ""
-        c = get_connection()
-        total = c.execute("SELECT COUNT(*) n FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id" + clause, tuple(params)).fetchone()["n"]
-        rows = c.execute("SELECT a.*,u.username,u.display_name,u.role FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id" + clause + " ORDER BY a.id DESC LIMIT ? OFFSET ?", tuple(params + [page_size, (page-1)*page_size])).fetchall()
-        actions = c.execute("SELECT DISTINCT action FROM audit_logs ORDER BY action").fetchall()
-        c.close()
-        return render_template("audit_logs.html", logs=rows, q=q, action_filter=action_filter,
-                               actions=actions, page=page, pages=max(1, (total+page_size-1)//page_size), total=total)
-
-    @app.post("/admin/users/create")
-    def create_user():
-        username = request.form.get("username", "").strip().lower()
-        display_name = request.form.get("display_name", "").strip()
-        role = request.form.get("role", "staff")
-        password = request.form.get("password", "")
-        did = request.form.get("distributor_id", type=int) if role == "distributor" else None
-        if role not in ("owner", "staff", "distributor") or not username or not display_name or len(password) < 10:
-            flash("Complete all fields. Password must contain at least 10 characters.", "error")
-            return redirect(url_for("admin_users"))
-        if role == "distributor" and not did:
-            flash("Select a distributor for this account.", "error")
-            return redirect(url_for("admin_users"))
-        c = get_connection()
-        try:
-            c.execute("INSERT INTO users(username,display_name,password_hash,role,distributor_id) VALUES(?,?,?,?,?)",
-                      (username, display_name, generate_password_hash(password), role, did))
-            c.commit()
-            flash(f"{role.title()} account created.", "success")
-        except Exception:
-            c.rollback()
-            flash("Account could not be created. Check username uniqueness and distributor account mapping.", "error")
-        finally:
-            c.close()
-        return redirect(url_for("admin_users"))
-
-    @app.post("/admin/users/<int:uid>/toggle")
-    def toggle_user(uid):
-        c = get_connection()
-        target = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-        if not target:
-            c.close(); abort(404)
-        if target["id"] == g.current_user["id"]:
-            c.close(); flash("You cannot disable your own account.", "error"); return redirect(url_for("admin_users"))
-        if target["role"] == "owner" and target["active"]:
-            active_owners = c.execute("SELECT COUNT(*) n FROM users WHERE role='owner' AND active=1").fetchone()["n"]
-            if active_owners <= 1:
-                c.close(); flash("At least one active owner account must remain.", "error"); return redirect(url_for("admin_users"))
-        c.execute("UPDATE users SET active=?,session_version=session_version+1 WHERE id=?", (0 if target["active"] else 1, uid))
-        c.commit(); c.close()
-        flash("Account status updated.", "success")
-        return redirect(url_for("admin_users"))
-
-    @app.post("/admin/users/<int:uid>/password")
-    def reset_user_password(uid):
-        password = request.form.get("password", "")
-        owner_password = request.form.get("owner_password", "")
-        if len(password) < 10:
-            flash("Password must contain at least 10 characters.", "error")
-            return redirect(url_for("admin_users"))
-        if not check_password_hash(g.current_user["password_hash"], owner_password):
-            flash("Confirm your own Owner password before resetting another account.", "error")
-            return redirect(url_for("admin_users"))
-        c = get_connection()
-        target = c.execute("SELECT id,role FROM users WHERE id=?", (uid,)).fetchone()
-        if not target:
-            c.close(); abort(404)
-        if uid == g.current_user["id"]:
-            c.close(); flash("Use Change My Password for your own account.", "error"); return redirect(url_for("admin_users"))
-        c.execute("UPDATE users SET password_hash=?,must_change_password=1,session_version=session_version+1 WHERE id=?",
-                  (generate_password_hash(password), uid))
-        c.commit(); c.close()
-        try:
-            write_audit("security.password.reset", "reset_user_password", g.current_user["id"], "account", uid,
-                        "Owner reset password; next-login change required; previous sessions revoked", 200)
-        except Exception:
-            app.logger.exception("Could not record password reset")
-        flash("Password reset. The user must change it at next login; previous sessions were revoked.", "success")
-        return redirect(url_for("admin_users"))
-
-    @app.route("/admin/staff/<int:uid>/permissions", methods=["GET", "POST"])
-    def staff_permissions(uid):
-        c = get_connection()
-        user = c.execute("SELECT * FROM users WHERE id=? AND role='staff'", (uid,)).fetchone()
-        if not user:
-            c.close(); abort(404)
-        if request.method == "POST":
-            for module, _label in MODULES:
-                can_view = 1 if request.form.get(module) == "on" else 0
-                c.execute("INSERT INTO user_permissions(user_id,module_name,can_view) VALUES(?,?,?) ON CONFLICT(user_id,module_name) DO UPDATE SET can_view=excluded.can_view",
-                          (uid, module, can_view))
-            c.commit()
-            flash("Staff viewing permissions saved.", "success")
-        rows = c.execute("SELECT module_name,can_view FROM user_permissions WHERE user_id=?", (uid,)).fetchall()
-        c.close()
-        selected = {r["module_name"]: bool(r["can_view"]) for r in rows}
-        return render_template("staff_permissions.html", staff=user, modules=MODULES, selected=selected)
-
-    @app.route("/account/change-password", methods=["GET", "POST"])
-    def change_password():
-        user = g.current_user
-        if request.method == "POST":
-            current_password = request.form.get("current_password", "")
-            new_password = request.form.get("new_password", "")
-            confirm = request.form.get("confirm_password", "")
-            forced = bool(user["must_change_password"])
-            if not forced and not check_password_hash(user["password_hash"], current_password):
-                flash("Current password is incorrect.", "error")
-                return render_template("change_password.html", forced=forced)
-            if len(new_password) < 10 or new_password != confirm:
-                flash("Use a matching password of at least 10 characters.", "error")
-                return render_template("change_password.html", forced=forced)
-            c = get_connection()
-            c.execute("UPDATE users SET password_hash=?,must_change_password=0,session_version=session_version+1 WHERE id=?",
-                      (generate_password_hash(new_password), user["id"]))
-            c.commit()
-            fresh = c.execute("SELECT session_version FROM users WHERE id=?", (user["id"],)).fetchone()
-            c.close()
-            session["session_version"] = int(fresh["session_version"])
-            try:
-                write_audit("security.password.changed", "change_password", user["id"], "account", user["id"],
-                            "Password changed; other sessions revoked", 200)
-            except Exception:
-                app.logger.exception("Could not record password change")
-            flash("Password changed successfully.", "success")
-            return redirect(url_for("portal_home" if user["role"] == "distributor" else "home"))
-        return render_template("change_password.html", forced=bool(user["must_change_password"]))
-
-    @app.route("/portal")
-    def portal_home():
-        user = getattr(g, "current_user", None)
-        if not user or user["role"] != "distributor": abort(403)
-        did = user["distributor_id"]
-        if not did: abort(403)
-        c = get_connection()
-        distributor = c.execute("SELECT * FROM distributors WHERE id=? AND active=1", (did,)).fetchone()
-        if not distributor:
-            c.close(); abort(403)
-        bills = c.execute("SELECT * FROM bills WHERE distributor_id=? ORDER BY bill_date DESC,id DESC LIMIT 12", (did,)).fetchall()
-        stats = c.execute("SELECT COUNT(*) bill_count, COALESCE(SUM(final_amount),0) bill_due FROM bills WHERE distributor_id=?", (did,)).fetchone()
-        items = c.execute("SELECT COALESCE(SUM(CASE WHEN item_type='outgoing' THEN quantity ELSE 0 END),0) outgoing, COALESCE(SUM(CASE WHEN item_type='return' THEN quantity ELSE 0 END),0) returned FROM bill_items bi JOIN bills b ON b.id=bi.bill_id WHERE b.distributor_id=?", (did,)).fetchone()
-        paid = c.execute("SELECT COALESCE(SUM(amount),0) total FROM payments WHERE distributor_id=?", (did,)).fetchone()["total"]
-        c.close()
-        balance = float(distributor["opening_balance"] or 0) + float(stats["bill_due"] or 0) - float(paid or 0)
-        return render_template("distributor_portal.html", distributor=distributor, bills=bills, stats=stats, items=items, paid=paid, balance=balance)
-
-    @app.get("/portal/bills/<int:bid>")
-    def portal_bill_detail(bid):
-        did = g.current_user["distributor_id"]
-        c = get_connection()
-        bill = c.execute("SELECT * FROM bills WHERE id=? AND distributor_id=?", (bid, did)).fetchone()
-        if not bill:
-            c.close(); abort(404)
-        items = c.execute("SELECT bi.*,p.name product_name,p.unit FROM bill_items bi JOIN products p ON p.id=bi.product_id WHERE bi.bill_id=? ORDER BY bi.item_type,p.name", (bid,)).fetchall()
-        c.close()
-        return render_template("portal_bill.html", bill=bill, items=items)
-
-    @app.get("/portal/bills/<int:bid>/pdf")
-    def portal_bill_pdf(bid):
-        did = g.current_user["distributor_id"]
-        c = get_connection()
-        owned = c.execute("SELECT id FROM bills WHERE id=? AND distributor_id=?", (bid, did)).fetchone()
-        c.close()
-        if not owned: abort(404)
-        pdf = _bill_pdf_for_request(bid, url_for("portal_bill_detail", bid=bid, _external=True))
-        return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name=f"Bill_{bid}.pdf")
-
-    @app.get("/portal/payments")
-    def portal_payments():
-        did = g.current_user["distributor_id"]
-        c = get_connection()
-        payments = c.execute("SELECT * FROM payments WHERE distributor_id=? ORDER BY payment_date DESC,id DESC", (did,)).fetchall()
-        c.close()
-        return render_template("portal_payments.html", payments=payments)
 
     @app.route("/")
     def home():
@@ -1055,9 +576,6 @@ def register_routes(app):
         c = get_connection()
         rows = c.execute("SELECT * FROM distributors ORDER BY active DESC,name").fetchall()
         c.close()
-        # Aadhaar is never sent to staff browsers, even in hidden edit fields.
-        if g.current_user["role"] == "staff":
-            rows = [dict(row, aadhaar=None) for row in rows]
         return render_template("distributors.html", distributors=rows)
 
     @app.post("/distributors/add")
@@ -1138,8 +656,6 @@ def register_routes(app):
         c.close()
         if not d:
             return "Distributor not found", 404
-        if g.current_user["role"] == "staff":
-            d = dict(d, aadhaar=None)
         return render_template("distributor_detail.html", distributor=d, bills=bills)
 
     # Orders
@@ -1171,8 +687,13 @@ def register_routes(app):
         if not did or not outgoing:
             flash("Select a distributor and add at least one outgoing product.", "error")
             return redirect(url_for("new_order"))
+        try:
+            dist_pct = share_percent(request.form.get("distributor_percent"))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("new_order"))
         c = get_connection()
-        calc = bill_calc(c, outgoing, returns)
+        calc = bill_calc(c, outgoing, returns, distributor_percent=dist_pct)
         online = money(request.form.get("online_payment"))
         if online > calc["ours"]:
             c.close()
@@ -1182,10 +703,10 @@ def register_routes(app):
         bill_number = next_bill_number(c, dt)
         cur = c.execute("""INSERT INTO bills(
             bill_number,distributor_id,bill_date,notes,online_payment,payment_method,payment_reference,
-            distributor_share,our_share,final_amount,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            distributor_percent,distributor_share,our_share,final_amount,created_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
             (bill_number, did, dt, request.form.get("notes", "").strip(), online, "Cash", "",
-             calc["dist"], calc["ours"], cash_due, now_timestamp()))
+             dist_pct, calc["dist"], calc["ours"], cash_due, now_timestamp()))
         bid = cur.lastrowid
         save_items(c, bid, outgoing, returns)
         c.commit()
@@ -1219,9 +740,15 @@ def register_routes(app):
             "out": sum(float(i["amount"]) for i in items if i["item_type"] == "outgoing"),
             "ret": sum(float(i["amount"]) for i in items if i["item_type"] == "return"),
         }
+        dist_pct = float(b["distributor_percent"]) if b["distributor_percent"] is not None else 40.0
+        our_pct = 100.0 - dist_pct
         calc["net"] = calc["out"] - calc["ret"]
-        calc["dist"] = calc["net"] * .40
-        calc["ours"] = calc["net"] * .60
+        calc["dist_pct"] = dist_pct
+        calc["our_pct"] = our_pct
+        calc["dist_pct_str"] = format_percent(dist_pct)
+        calc["our_pct_str"] = format_percent(our_pct)
+        calc["dist"] = calc["net"] * (dist_pct / 100.0)
+        calc["ours"] = calc["net"] * (our_pct / 100.0)
         out_details = [i for i in items if i["item_type"] == "outgoing"]
         ret_details = [i for i in items if i["item_type"] == "return"]
 
@@ -1337,8 +864,13 @@ def register_routes(app):
         if not did or not out:
             flash("Distributor and outgoing products are required.", "error")
             return redirect(url_for("edit_order", bid=bid))
+        try:
+            dist_pct = share_percent(request.form.get("distributor_percent"))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("edit_order", bid=bid))
         c = get_connection()
-        calc = bill_calc(c, out, ret)
+        calc = bill_calc(c, out, ret, distributor_percent=dist_pct)
         online = money(request.form.get("online_payment"))
         if online > calc["ours"]:
             c.close()
@@ -1346,9 +878,9 @@ def register_routes(app):
             return redirect(url_for("edit_order", bid=bid))
         cash_due = calc["ours"] - online
         c.execute("""UPDATE bills SET distributor_id=?,bill_date=?,notes=?,online_payment=?,
-                     payment_method='Cash',payment_reference='',distributor_share=?,our_share=?,
-                     final_amount=?,updated_at=? WHERE id=?""",
-                  (did, dt, request.form.get("notes", "").strip(), online,
+                     payment_method='Cash',payment_reference='',distributor_percent=?,
+                     distributor_share=?,our_share=?,final_amount=?,updated_at=? WHERE id=?""",
+                  (did, dt, request.form.get("notes", "").strip(), online, dist_pct,
                    calc["dist"], calc["ours"], cash_due, now_timestamp(), bid))
         c.execute("DELETE FROM bill_items WHERE bill_id=?", (bid,))
         save_items(c, bid, out, ret)

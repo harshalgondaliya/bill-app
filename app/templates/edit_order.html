@@ -1,6 +1,18 @@
 {% extends "base.html" %} {% block title %}Edit Order{% endblock %} {% block
 content %}
 
+<style>
+.order-form .product-entry {
+  border-top: 3px solid var(--brand-emerald, #047857);
+}
+.order-form .product-entry:nth-of-type(3) {
+  border-top-color: var(--color-danger, #B91C1C);
+}
+.order-form .product-entry:nth-of-type(3) .section-kicker {
+  color: var(--color-danger, #B91C1C);
+}
+</style>
+
 <form method="post" action="/orders/update/{{bill.id}}" class="order-form">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <section class="panel order-meta">
@@ -38,6 +50,24 @@ content %}
       </label>
 
       <label>
+        Distributor Share (%)
+        <span class="muted">(default 40%)</span>
+
+        <div class="money-input">
+          <span>%</span>
+          <input
+            name="distributor_percent"
+            type="number"
+            min="0"
+            max="100"
+            step="any"
+            value="{{ (bill.distributor_percent if bill.distributor_percent is not none else 40)|fmt_pct }}"
+            required
+          />
+        </div>
+      </label>
+
+      <label>
         Online Amount Received
         <span class="muted">(optional)</span>
 
@@ -53,7 +83,7 @@ content %}
         </div>
       </label>
 
-      <label>
+      <label class="wide">
         Settlement
         <div class="status-preview">
           <span class="status-dot"></span>

@@ -6,122 +6,61 @@
 
 <style>
 /* =========================================================
-   DISTRIBUTOR PROFILE
-   Matches the green / orange / red palette used across
-   Order History and Reports.
+   ARCTIC EMERALD — DISTRIBUTOR PROFILE
    ========================================================= */
 
 .distributor-page {
-    --green: #16834b;
-    --green-dark: #116b3d;
-    --green-light: #eaf7ef;
-
-    --orange: #d9822b;
-    --orange-light: #fff5e8;
-
-    --red: #dc4c4c;
-    --red-light: #fff2f2;
-
-    --text: #26352d;
-    --muted: #718078;
-    --border: #e2ebe5;
-    --white: #ffffff;
+    --green: var(--brand-emerald, #047857);
+    --green-dark: var(--brand-emerald-hover, #065F46);
+    --green-light: var(--finance-profit-soft, #ECFDF5);
+    --orange: var(--finance-selling, #92400E);
+    --orange-light: var(--finance-selling-soft, #FFF7ED);
+    --red: var(--finance-returned, #B91C1C);
+    --red-light: var(--finance-returned-soft, #FEF2F2);
+    --text: var(--text-heading, #101C30);
+    --muted: var(--text-secondary, #526174);
+    --border: var(--border-default, #E2E8F0);
+    --white: var(--surface-primary, #FFFFFF);
 
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
 }
 
-/* =========================================================
-   PROFILE HERO
-   ========================================================= */
-
 .distributor-hero {
-    position: relative;
-    overflow: hidden;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-
     margin-bottom: 20px;
-    padding: 26px 30px;
-
-    border: 1px solid #cfe9d8;
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            120deg,
-            #eaf8ef 0%,
-            #f7fcf9 48%,
-            #ffffff 100%
-        );
-
-    box-shadow: 0 10px 30px rgba(18,111,60,.08);
-}
-
-.distributor-hero::before {
-    content: "";
-    position: absolute;
-
-    width: 220px;
-    height: 220px;
-
-    right: -75px;
-    top: -105px;
-
-    border-radius: 50%;
-    background: rgba(25,135,84,.08);
-}
-
-.distributor-hero::after {
-    content: "";
-
-    position: absolute;
-
-    width: 110px;
-    height: 110px;
-
-    right: 145px;
-    bottom: -75px;
-
-    border-radius: 50%;
-    background: rgba(25,135,84,.045);
+    padding: 24px 28px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green);
+    border-radius: var(--radius-xl, 16px);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 68%, #ECFDF5 100%);
+    box-shadow: var(--shadow-sm);
 }
 
 .profile-info {
-    position: relative;
-    z-index: 2;
-
     display: flex;
     align-items: center;
     gap: 16px;
-
     min-width: 0;
 }
 
 .profile-avatar {
-    width: 58px;
-    height: 58px;
-
-    flex: 0 0 58px;
-
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border-radius: 16px;
-
-    background: #ffffff;
-    border: 1px solid #cfe4d6;
-
-    color: var(--green);
-    font-size: 21px;
-    font-weight: 900;
-
-    box-shadow: 0 4px 12px rgba(22,131,75,.10);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--brand-navy, #101C30);
+    border: 1px solid var(--brand-gold, #C6A15B);
+    color: var(--text-inverse, #FFFFFF);
+    font-size: 22px;
+    font-weight: 700;
 }
 
 .profile-copy {
@@ -130,114 +69,59 @@
 
 .section-kicker {
     display: block;
-
-    margin-bottom: 5px;
-
+    margin-bottom: 4px;
     color: var(--green);
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
 }
 
 .profile-copy h2 {
     margin: 0;
-
-    color: #103a26;
-    font-size: 27px;
-    font-weight: 850;
-    letter-spacing: -.4px;
-
+    color: var(--text);
+    font-size: 26px;
+    font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .profile-copy p {
-    margin: 6px 0 0;
-
+    margin: 4px 0 0;
     color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 13.5px;
 }
 
-.profile-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
-.pdf-export-btn { color:var(--green); background:#fff; border:1px solid #cfe3d6; box-shadow:0 4px 12px rgba(22,131,75,.06); }
-.pdf-export-btn:hover { background:var(--green-light); border-color:#afd4bd; }
+.pdf-export-btn {
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border-strong, #CBD5E1);
+    box-shadow: var(--shadow-xs);
+}
+
+.pdf-export-btn:hover {
+    background: var(--surface-hover, #EEF2F6);
+    border-color: var(--border-interactive, #8796A8);
+}
 
 .profile-action {
-    position: relative;
-    z-index: 2;
-
     flex-shrink: 0;
 }
-
-/* =========================================================
-   BUTTON
-   ========================================================= */
-
-.profile-page .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 38px;
-    padding: 0 14px;
-
-    border-radius: 9px;
-
-    text-decoration: none;
-
-    font-size: 11px;
-    font-weight: 800;
-
-    transition:
-        transform .18s ease,
-        background .18s ease,
-        border-color .18s ease,
-        box-shadow .18s ease;
-}
-
-.profile-page .btn:hover {
-    transform: translateY(-1px);
-}
-
-.profile-page .btn.light {
-    color: var(--green);
-    background: #ffffff;
-    border: 1px solid #cfe3d6;
-}
-
-.profile-page .btn.light:hover {
-    background: var(--green-light);
-    border-color: #afd4bd;
-}
-
-.profile-page .btn.primary {
-    color: #ffffff;
-    background: var(--green);
-    border: 1px solid var(--green);
-    box-shadow: 0 5px 14px rgba(22,131,75,.18);
-}
-
-.profile-page .btn.primary:hover {
-    background: var(--green-dark);
-    box-shadow: 0 7px 18px rgba(22,131,75,.23);
-}
-
-/* =========================================================
-   SUMMARY CARDS
-   ========================================================= */
 
 .profile-summary {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 14px;
-
     margin-bottom: 20px;
 }
 
-/* 3 cards on row one + 2 centered cards on row two. */
 .summary-card:nth-child(1),
 .summary-card:nth-child(2),
 .summary-card:nth-child(3) {
@@ -253,73 +137,43 @@
 }
 
 .summary-card {
-    position: relative;
-    overflow: hidden;
-
     min-height: 92px;
-    padding: 17px 18px;
-
-    border: 1px solid #e1e7e3;
-    border-radius: 14px;
-
-    background: #ffffff;
-
-    box-shadow: 0 3px 12px rgba(25,45,35,.045);
-
-    transition:
-        transform .18s ease,
-        box-shadow .18s ease,
-        border-color .18s ease;
-}
-
-/* Neutral KPI cards: no metric-specific colors in the total boxes. */
-.summary-card:hover {
-    transform: translateY(-2px);
-    border-color: #d5ddd8;
-    box-shadow: 0 8px 20px rgba(25,45,35,.07);
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--white);
+    box-shadow: var(--shadow-xs);
 }
 
 .summary-label {
     display: block;
-
-    color: #737f79;
-    font-size: 9px;
-    font-weight: 850;
-    letter-spacing: .7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .summary-value {
     display: block;
-
-    margin-top: 7px;
-
-    color: #26352d !important;
-    font-size: 20px;
-    font-weight: 850;
-    letter-spacing: -.2px;
+    margin-top: 8px;
+    color: var(--text) !important;
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Keep these classes for compatibility, but intentionally neutralize
-   their colors because the user wants color only inside the bill rows. */
 .summary-card.orange .summary-value,
 .summary-card.red .summary-value {
-    color: #26352d !important;
+    color: var(--text) !important;
 }
-
-/* =========================================================
-   ORDER PANEL
-   ========================================================= */
 
 .order-panel {
     overflow: hidden;
-
     border: 1px solid var(--border);
-    border-radius: 18px;
-
-    background: #ffffff;
-
-    box-shadow: 0 6px 22px rgba(30,60,45,.045);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
 }
 
 .order-panel-head {
@@ -327,41 +181,23 @@
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-
-    padding: 20px 22px;
-
-    border-bottom: 1px solid #e7eee9;
-
-    background:
-        linear-gradient(
-            90deg,
-            #f7fbf8,
-            #ffffff
-        );
-}
-
-.order-title {
-    min-width: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-secondary, #F8FAFC);
 }
 
 .order-title h2 {
     margin: 0;
-
-    color: #123c28;
+    color: var(--text);
     font-size: 20px;
-    font-weight: 850;
+    font-weight: 700;
 }
 
 .order-title p {
     margin: 4px 0 0;
-
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
 }
-
-/* =========================================================
-   DESKTOP TABLE
-   ========================================================= */
 
 .desktop-orders {
     display: block;
@@ -369,74 +205,47 @@
 
 .table-scroll {
     width: 100%;
-
     overflow-x: auto;
     overflow-y: hidden;
-
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
 }
 
 .order-table {
     width: 100%;
-    min-width: 920px;
-
+    min-width: 900px;
     border-collapse: collapse;
 }
 
 .order-table th {
-    height: 48px;
+    height: 44px;
     padding: 0 16px;
-
-    background: #fbfcfb;
+    background: var(--surface-secondary, #F8FAFC);
     border-bottom: 1px solid var(--border);
-
-    color: #7a8780;
-
+    color: var(--muted);
     text-align: left;
-
-    font-size: 9px;
-    font-weight: 850;
-    letter-spacing: .7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-
     white-space: nowrap;
 }
 
-.order-table th.online-heading {
-    color: #2469a8;
-}
-
-.order-table th.net-heading {
-    color: var(--orange);
-}
-
-.order-table th.distributor-heading {
-    color: var(--red);
-}
-
-.order-table th.business-heading {
-    color: var(--green);
-}
+.order-table th.online-heading { color: var(--finance-online, #1D4ED8); }
+.order-table th.net-heading { color: var(--orange); }
+.order-table th.distributor-heading { color: var(--red); }
+.order-table th.business-heading { color: var(--green); }
 
 .order-table td {
-    padding: 14px 16px;
-
-    border-bottom: 1px solid #edf1ee;
-
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
     white-space: nowrap;
-
-    color: var(--text);
-    font-size: 12px;
-}
-
-.order-table tbody tr {
-    transition: background .16s ease;
+    color: var(--text-primary, #172033);
+    font-size: 13.5px;
 }
 
 .order-table tbody tr:hover {
-    background: #f8fcf9;
+    background: var(--surface-hover, #EEF2F6);
 }
 
 .order-table tbody tr:last-child td {
@@ -450,56 +259,36 @@
 }
 
 .bill-icon {
-    width: 29px;
-    height: 29px;
-
+    width: 28px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
-    border-radius: 7px;
-
-    background: #f1f4f2;
-    color: #65736b;
-
-    font-size: 11px;
-    font-weight: 850;
-}
-
-.bill-number strong {
-    color: var(--text);
+    border-radius: 6px;
+    background: var(--surface-subtle, #F1F5F9);
+    color: var(--muted);
     font-size: 12px;
+    font-weight: 700;
 }
 
 .date-value {
-    color: #66756d;
-    font-size: 11px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
 .amount {
-    font-weight: 800;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-.amount.net {
-    color: var(--orange);
-}
-
-.amount.distributor {
-    color: var(--red);
-}
-
-.amount.business {
-    color: var(--green);
-}
-
-.amount.online {
-    color: #2469a8;
-}
+.amount.net { color: var(--orange); }
+.amount.distributor { color: var(--red); }
+.amount.business { color: var(--green); }
+.amount.online { color: var(--finance-online, #1D4ED8); }
 
 .online-cell {
-    background: #f8fbff;
+    background: var(--finance-online-soft, #EFF6FF);
 }
 
 .open-bill {
@@ -507,87 +296,48 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-
-    min-height: 32px;
-    padding: 0 10px;
-
-    border: 1px solid #d8e7dd;
-    border-radius: 8px;
-
-    background: #f4faf6;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--color-success-border, #A7F3D0);
+    border-radius: var(--radius-md, 8px);
+    background: var(--green-light);
     color: var(--green);
-
     text-decoration: none;
-
-    font-size: 10px;
-    font-weight: 800;
-
-    transition:
-        background .15s ease,
-        border-color .15s ease;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .open-bill:hover {
-    background: var(--green-light);
-    border-color: #b9dcc7;
+    background: var(--green);
+    color: var(--text-inverse, #FFFFFF);
 }
-
-/* =========================================================
-   MOBILE CARDS
-   ========================================================= */
 
 .mobile-orders {
     display: none;
 }
 
-/* =========================================================
-   EMPTY STATE
-   ========================================================= */
-
 .empty-state {
-    padding: 55px 20px;
-
+    padding: 48px 20px;
     text-align: center;
 }
 
 .empty-icon {
-    width: 52px;
-    height: 52px;
-
+    width: 50px;
+    height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     margin: 0 auto 12px;
-
-    border-radius: 14px;
-
+    border-radius: var(--radius-lg, 12px);
     background: var(--green-light);
-
     font-size: 22px;
 }
 
-.empty-state h3 {
-    margin: 0 0 5px;
-
-    color: var(--text);
-    font-size: 17px;
-}
-
-.empty-state p {
-    margin: 0;
-
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* =========================================================
-   TABLET
-   ========================================================= */
-
 @media (max-width: 900px) {
     .distributor-hero {
-        padding: 22px;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px;
     }
 
     .profile-summary {
@@ -601,101 +351,38 @@
     .summary-card:nth-child(5) {
         grid-column: auto;
     }
-
-    .summary-card {
-        padding: 15px;
-    }
 }
 
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
 @media (max-width: 650px) {
-
     .distributor-hero {
-        display: block;
-
-        padding: 20px 16px;
-        border-radius: 16px;
-    }
-
-    .profile-info {
-        align-items: flex-start;
-    }
-
-    .profile-avatar {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
-
-        border-radius: 13px;
-        font-size: 18px;
+        padding: 16px;
     }
 
     .profile-copy h2 {
         font-size: 21px;
     }
 
-    .profile-copy p {
-        font-size: 11px;
-
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-.profile-action {
-        margin-top: 15px;
-    }
-
     .profile-action .btn {
         width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* KPI cards: 2 columns on mobile, giving a clean 2x3 layout
-       for the five metrics (the last row has one card). */
-    .profile-summary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-
-        margin-bottom: 15px;
     }
 
     .summary-card {
-        min-height: 82px;
-        padding: 14px 12px;
-
-        border-radius: 12px;
+        min-height: 80px;
+        padding: 14px;
     }
 
     .summary-value {
-        font-size: 17px;
-        line-height: 1.2;
-    }
-
-    .order-panel {
-        border-radius: 15px;
+        font-size: 19px;
     }
 
     .order-panel-head {
         display: block;
-
         padding: 16px;
-    }
-
-    .order-title h2 {
-        font-size: 18px;
-    }
-
-    .order-title p {
-        font-size: 10px;
     }
 
     .order-panel-head .btn {
         width: 100%;
         margin-top: 12px;
-        box-sizing: border-box;
     }
 
     .desktop-orders {
@@ -704,217 +391,111 @@
 
     .mobile-orders {
         display: flex;
-
         flex-direction: column;
-        gap: 9px;
-
+        gap: 10px;
         padding: 10px;
     }
 
     .mobile-order {
         width: 100%;
-        box-sizing: border-box;
-
         padding: 13px;
-
-        border: 1px solid #e2ebe5;
-        border-radius: 12px;
-
-        background: #ffffff;
-
-        box-shadow: 0 2px 8px rgba(20,70,40,.04);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md, 8px);
+        background: var(--white);
     }
 
     .mobile-order-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-
         padding-bottom: 10px;
-
-        border-bottom: 1px solid #edf1ee;
+        border-bottom: 1px solid var(--border);
     }
 
     .mobile-label {
         display: block;
-
-        margin-bottom: 3px;
-
-        color: #89968f;
-        font-size: 8px;
-        font-weight: 850;
-        letter-spacing: .8px;
+        margin-bottom: 2px;
+        color: var(--text-muted, #64748B);
+        font-size: 10px;
+        font-weight: 700;
         text-transform: uppercase;
     }
 
     .mobile-bill {
         color: var(--text);
         font-size: 14px;
-        font-weight: 850;
+        font-weight: 700;
     }
 
     .mobile-date {
-        color: #75827b;
-        font-size: 10px;
+        color: var(--muted);
+        font-size: 11px;
     }
 
     .mobile-arrow {
-        width: 29px;
-        height: 29px;
-
+        width: 28px;
+        height: 28px;
         display: flex;
         align-items: center;
         justify-content: center;
-
-        flex-shrink: 0;
-
         border-radius: 50%;
-
         background: var(--green-light);
         color: var(--green);
-
-        font-size: 14px;
     }
 
     .mobile-money {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 7px;
-
-        margin: 11px 0;
+        margin: 10px 0;
     }
 
     .mobile-money-item {
         min-width: 0;
-
-        padding: 9px 8px;
-
-        border-radius: 9px;
-
+        padding: 8px;
+        border-radius: var(--radius-sm, 6px);
         border: 1px solid;
     }
 
     .mobile-money-item span {
         display: block;
-
-        margin-bottom: 4px;
-
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        font-size: 8px;
-        font-weight: 750;
+        margin-bottom: 3px;
+        font-size: 10px;
+        font-weight: 600;
     }
 
     .mobile-money-item strong {
         display: block;
-
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        font-size: 11px;
-        font-weight: 850;
+        font-size: 12px;
+        font-weight: 700;
     }
 
-    .mobile-money-item.net {
-        background: var(--orange-light);
-        border-color: #f4e1c8;
-    }
+    .mobile-money-item.net { background: var(--orange-light); border-color: var(--finance-selling-border, #FED7AA); }
+    .mobile-money-item.net span, .mobile-money-item.net strong { color: var(--orange); }
 
-    .mobile-money-item.net span,
-    .mobile-money-item.net strong {
-        color: var(--orange);
-    }
+    .mobile-money-item.distributor { background: var(--red-light); border-color: var(--finance-returned-border, #FECACA); }
+    .mobile-money-item.distributor span, .mobile-money-item.distributor strong { color: var(--red); }
 
-    .mobile-money-item.distributor {
-        background: var(--red-light);
-        border-color: #f3dddd;
-    }
+    .mobile-money-item.business { background: var(--green-light); border-color: var(--finance-profit-border, #A7F3D0); }
+    .mobile-money-item.business span, .mobile-money-item.business strong { color: var(--green); }
 
-    .mobile-money-item.distributor span,
-    .mobile-money-item.distributor strong {
-        color: var(--red);
-    }
-
-    .mobile-money-item.business {
-        background: var(--green-light);
-        border-color: #d6ebdd;
-    }
-
-    .mobile-money-item.business span,
-    .mobile-money-item.business strong {
-        color: var(--green);
-    }
-
-    .mobile-money-item.online {
-        background: #f4f9ff;
-        border-color: #d7e8f8;
-    }
-
-    .mobile-money-item.online span,
-    .mobile-money-item.online strong {
-        color: #2469a8;
-    }
+    .mobile-money-item.online { background: var(--finance-online-soft, #EFF6FF); border-color: var(--finance-online-border, #BFDBFE); }
+    .mobile-money-item.online span, .mobile-money-item.online strong { color: var(--finance-online, #1D4ED8); }
 
     .mobile-open-bill {
         width: 100%;
-        min-height: 37px;
-
-        box-sizing: border-box;
-
+        min-height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-
-        border-radius: 8px;
-
+        border-radius: var(--radius-md, 8px);
         background: var(--green-light);
+        border: 1px solid var(--color-success-border, #A7F3D0);
         color: var(--green);
-
         text-decoration: none;
-
-        font-size: 11px;
-        font-weight: 850;
-    }
-}
-
-/* =========================================================
-   VERY SMALL PHONES
-   ========================================================= */
-
-@media (max-width: 380px) {
-    .profile-summary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-    }
-
-    .summary-card {
-        min-height: 76px;
-        padding: 12px 10px;
-    }
-
-    .summary-label {
-        font-size: 8px;
-    }
-
-    .summary-value {
-        font-size: 15px;
-    }
-
-    .mobile-money {
-        gap: 5px;
-    }
-
-    .mobile-money-item {
-        padding: 8px 6px;
-    }
-
-    .mobile-money-item strong {
-        font-size: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
     }
 }
 </style>
@@ -992,7 +573,7 @@
             </span>
 
             <strong class="summary-value">
-                ₹{{ "%.2f"|format(bills|sum(attribute='our_share') / 0.60) }}
+                ₹{{ "%.2f"|format((bills|sum(attribute='distributor_share')) + (bills|sum(attribute='our_share'))) }}
             </strong>
         </div>
 
@@ -1137,7 +718,7 @@
 
                             <td>
                                 <span class="amount net">
-                                    ₹{{"%.2f"|format(b.our_share/0.60)}}
+                                    ₹{{"%.2f"|format((b.distributor_share or 0) + (b.our_share or 0))}}
                                 </span>
                             </td>
 
@@ -1231,7 +812,7 @@
                     <div class="mobile-money-item net">
                         <span>Net Selling</span>
                         <strong>
-                            ₹{{"%.2f"|format(b.our_share/0.60)}}
+                            ₹{{"%.2f"|format((b.distributor_share or 0) + (b.our_share or 0))}}
                         </strong>
                     </div>
 
@@ -1326,20 +907,20 @@
 </div>
 
 <style>
-.pdf-range-modal { display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:20px; }
+.pdf-range-modal { display:none; position:fixed; inset:0; z-index:99999; align-items:center; justify-content:center; padding:20px; }
 .pdf-range-modal.open { display:flex; }
-.pdf-range-backdrop { position:absolute; inset:0; background:rgba(20,35,28,.48); backdrop-filter:blur(2px); }
-.pdf-range-dialog { position:relative; width:min(520px,100%); background:#fff; border:1px solid #d8e7dd; border-radius:16px; padding:22px; box-shadow:0 24px 70px rgba(20,35,28,.22); }
+.pdf-range-backdrop { position:absolute; inset:0; background:rgba(11,20,36,.56); backdrop-filter:blur(4px); }
+.pdf-range-dialog { position:relative; width:min(500px,100%); background:var(--surface-primary,#FFFFFF); border:1px solid var(--border-default,#E2E8F0); border-radius:var(--radius-xl,16px); padding:24px; box-shadow:var(--shadow-modal); }
 .pdf-range-head { display:flex; gap:16px; justify-content:space-between; align-items:flex-start; }
-.pdf-range-head h3 { margin:4px 0 6px; color:var(--text,#26352d); font-size:20px; }
-.pdf-range-head p { margin:0; color:var(--muted,#718078); font-size:12px; line-height:1.5; }
-.pdf-range-close { border:0; background:#f2f7f4; color:#52635a; width:34px; height:34px; border-radius:9px; font-size:24px; cursor:pointer; flex-shrink:0; }
-.pdf-range-form { display:grid; gap:14px; margin-top:20px; }
-.pdf-range-form label { display:grid; gap:7px; }
-.pdf-range-form label span { font-size:11px; font-weight:800; color:#53645b; }
-.pdf-range-form input { width:100%; min-height:42px; padding:0 11px; border:1px solid #cfdfd5; border-radius:9px; font:inherit; color:#26352d; background:#fff; }
-.pdf-range-form input:focus { outline:none; border-color:#16834b; box-shadow:0 0 0 3px rgba(22,131,75,.10); }
-.pdf-range-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:4px; }
+.pdf-range-head h3 { margin:4px 0 6px; color:var(--text-heading,#101C30); font-size:20px; }
+.pdf-range-head p { margin:0; color:var(--text-secondary,#526174); font-size:13px; line-height:1.5; }
+.pdf-range-close { border:1px solid var(--border-default,#E2E8F0); background:var(--surface-secondary,#F8FAFC); color:var(--text-secondary,#526174); width:36px; height:36px; border-radius:var(--radius-md,8px); font-size:22px; cursor:pointer; flex-shrink:0; display:grid; place-items:center; }
+.pdf-range-close:hover { background:var(--surface-hover,#EEF2F6); color:var(--text-heading,#101C30); }
+.pdf-range-form { display:grid; gap:14px; margin-top:18px; }
+.pdf-range-form label { display:grid; gap:6px; }
+.pdf-range-form label span { font-size:12px; font-weight:600; color:var(--text-heading,#101C30); }
+.pdf-range-form input { margin-top:0; }
+.pdf-range-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
 @media (max-width:560px) { .pdf-range-dialog { padding:18px; } .pdf-range-actions { flex-direction:column-reverse; } .pdf-range-actions .btn { width:100%; justify-content:center; } }
 </style>
 
